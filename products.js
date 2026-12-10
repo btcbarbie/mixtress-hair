@@ -19,20 +19,21 @@ window.SHOP = {
   paystackPublicKey: "",
 
   // Shown on the thank-you screen and in the delivery FAQ.
-  dispatchNote: "Orders are packed and sent out within 24 hours (Monday to Saturday).",
+  dispatchNote: "Orders are sent out within 24 hours (Monday to Saturday).",
 
-  // Delivery fee by state. Outside Abuja: based on GIG Logistics' own price calculator
-  // (giglogistics.com/shipping-price-calculator), sending from Abuja,
-  // checked 10 Dec 2026, rounded UP to the nearest N500 to cover packaging.
-  //   fee      = 1 to 2 packs (GIG 1 kg price)
-  //   feeLarge = 3 to 6 packs (GIG 3 kg price)
+  // Delivery fee by state. Outside Abuja: based on GIG Logistics' own price
+  // calculator (giglogistics.com/shipping-price-calculator), sending from
+  // Abuja, checked 10 Dec 2026, rounded UP to the nearest N500.
+  //   fee      = small order, up to 8 bundles in total (GIG 1 kg price)
+  //   feeLarge = bigger order, 9 bundles or more    (GIG 3 kg price)
+  // A full head counts as its number of bundles.
   // The customer picks their state at checkout and the right fee is added
   // to their total automatically. Gombe and Yobe are left out because GIG's
   // calculator gives no price for them.
-  maxPacks: 6,
+  smallOrderBundles: 8,
   delivery: [
-    // Abuja uses a local dispatch rider (not GIG): one flat fee, any number of packs.
-    { zone: "Abuja (FCT)", fee: 3500, feeLarge: 3500, days: "same day or next day", courier: "local dispatch rider",
+    // Abuja uses a local dispatch rider (not GIG): one flat fee for any order size.
+    { zone: "Abuja (FCT)", fee: 3500, feeLarge: 3500, days: "same day or next day",
       states: ["FCT Abuja"] },
     { zone: "Zone A", fee: 8000, feeLarge: 11000, days: "2 to 4 working days",
       states: ["Bauchi", "Benue", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Nasarawa", "Niger", "Plateau", "Taraba", "Zamfara"] },   // GIG: 7,552 / 10,621
@@ -47,6 +48,11 @@ window.SHOP = {
 //  PRODUCTS
 //  Copy one { ... } block to add a new hair. Change inStock to false
 //  when it sells out. Photos go in the images folder.
+//
+//  sellBy: "bundle" = price is for ONE bundle, customer chooses how many.
+//          "head"   = price is for a FULL HEAD; set headBundles to how
+//                     many bundles that includes.
+//  fullHead: optional tip shown on the page, e.g. "3 to 4 bundles".
 // ---------------------------------------------------------------------
 window.PRODUCTS = [
   {
@@ -54,10 +60,9 @@ window.PRODUCTS = [
     name: "Burmese Curl",
     texture: "Burmese curl",
     length: "18 inches (stretched)",
-    weight: "To be weighed",
-    perPack: "4 bundles in one pack",
-    fullHead: "1 pack for a sew-in with closure. 2 packs for extra fullness.",
-    price: 35000,
+    sellBy: "bundle",
+    fullHead: "3 to 4 bundles for a sew-in with closure. 5 for extra fullness.",
+    price: 12000,
     inStock: true,
     tag: "Sample",
     photos: [],
@@ -68,9 +73,9 @@ window.PRODUCTS = [
     name: "Body Wave",
     texture: "Body wave",
     length: "20 inches (stretched)",
-    weight: "To be weighed",
-    perPack: "4 bundles in one pack",
-    fullHead: "1 pack for a sew-in with closure. 2 packs for a fuller look.",
+    sellBy: "head",
+    headBundles: 4,
+    fullHead: "4 bundles, enough for a full sew-in with closure.",
     price: 38000,
     inStock: true,
     tag: "Sample",
@@ -82,10 +87,9 @@ window.PRODUCTS = [
     name: "Deep Wave",
     texture: "Deep wave",
     length: "16 inches (stretched)",
-    weight: "To be weighed",
-    perPack: "4 bundles in one pack",
-    fullHead: "1 pack for most heads.",
-    price: 32000,
+    sellBy: "bundle",
+    fullHead: "3 to 4 bundles for most heads.",
+    price: 11000,
     inStock: false,
     tag: "Sample",
     photos: [],

@@ -64,7 +64,7 @@
     $("#faqDelivery").innerHTML =
       esc(SHOP.dispatchNote || "") + " Abuja orders come by dispatch rider. Everywhere else, we deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
       "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " for 1 to 2 packs, " + naira(z.feeLarge) + " for 3 or more. " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
+        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles). " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
       }).join("") + "</ul>";
   }
 
@@ -86,11 +86,18 @@
         '<div class="info">' +
         '<span class="name">' + esc(p.name) + "</span>" +
         '<span class="meta">' + esc(shortLength(p.length)) + "</span>" +
-        '<span class="price">' + naira(p.price) + "</span>" +
+        '<span class="price">' + naira(p.price) + ' <small class="per">/ ' + (isHead(p) ? "full head" : "bundle") + "</small></span>" +
         "</div></a>"
       );
     }).join("");
   }
+  function isHead(p) { return p.sellBy === "head"; }
+  function unitName(p, n) {
+    if (isHead(p)) return n === 1 ? "full head" : "full heads";
+    return n === 1 ? "bundle" : "bundles";
+  }
+  function small() { return SHOP.smallOrderBundles || 8; }
+  function maxQty(p) { return isHead(p) ? 4 : 16; }
   function shortLength(l) { return String(l || "").replace(/\s*\(.*\)$/, ""); }
 
   // ---------------- product page ----------------
@@ -112,15 +119,14 @@
 
       '<div class="pd-body">' +
       "<h1>" + esc(p.name) + "</h1>" +
-      '<p class="pd-price">' + naira(p.price) + " <small>per pack</small></p>" +
+      '<p class="pd-price">' + naira(p.price) + " <small>per " + unitName(p, 1) + "</small></p>" +
       (p.inStock ? '<span class="pill in">In stock</span>' : '<span class="pill out">Sold out</span>') +
 
       '<table class="specs"><tbody>' +
       row("Texture", p.texture) +
       row("Length", p.length) +
-      row("Weight", p.weight) +
-      row("In a pack", p.perPack) +
-      row("For a full head", p.fullHead) +
+      row("Sold as", isHead(p) ? "Full head" + (p.headBundles ? " (" + p.headBundles + " bundles)" : "") : "Single bundle") +
+      row(isHead(p) ? "What you get" : "For a full head", p.fullHead) +
       row("Hair type", "Human and synthetic blend") +
       "</tbody></table>" +
 
@@ -162,7 +168,11 @@
     });
   }
 
-  function feeFor(zone, qty) { return qty <= 2 ? zone.fee : (zone.feeLarge || zone.fee); }
+  // Bigger orders cost more to send. A full head counts as its bundles.
+  function feeFor(zone, qty, p) {
+    var bundles = isHead(p) ? qty * (p.headBundles || 4) : qty;
+    return bundles <= small() ? zone.fee : (zone.feeLarge || zone.fee);
+  }
 
   // ---------------- buy box ----------------
   function renderBuy(p) {
@@ -181,7 +191,7 @@
     box.innerHTML =
       "<h3>Order this hair</h3>" +
       '<form id="orderForm" novalidate>' +
-      '<div class="field"><span>How many packs?</span>' +
+      '<div class="field"><span>' + (isHead(p) ? "How many full heads?" : "How many bundles?") + "</span>" +
       '<div class="qty"><button type="button" data-q="-1" aria-label="One less">&minus;</button><output id="qty">1</output><button type="button" data-q="1" aria-label="One more">+</button></div></div>' +
 
       '<label class="field"><span>Full name</span><input name="name" autocomplete="name" required></label>' +
@@ -217,15 +227,15 @@
       $("#qty").textContent = qty;
       var z = zone();
       $("#tHair").textContent = naira(p.price * qty);
-      $("#tDel").textContent = z ? naira(feeFor(z.zone, qty)) : "Choose your state";
+      $("#tDel").textContent = z ? naira(feeFor(z.zone, qty, p)) : "Choose your state";
       $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
-      $("#tAll").textContent = naira(p.price * qty + (z ? feeFor(z.zone, qty) : 0));
+      $("#tAll").textContent = naira(p.price * qty + (z ? feeFor(z.zone, qty, p) : 0));
     }
 
     form.addEventListener("click", function (e) {
       var b = e.target.closest("[data-q]");
       if (!b) return;
-      qty = Math.min(SHOP.maxPacks || 6, Math.max(1, qty + Number(b.dataset.q)));
+      qty = Math.min(maxQty(p), Math.max(1, qty + Number(b.dataset.q)));
       update();
     });
     form.addEventListener("change", update);
@@ -277,7 +287,7 @@
     var btn = $("#payBtn");
     btn.disabled = true;
     btn.textContent = "Opening payment...";
-    var fee = feeFor(z, qty);
+    var fee = feeFor(z, qty, p);
     var total = p.price * qty + fee;
     var field = function (name, value) {
       return { display_name: name, variable_name: name.toLowerCase().replace(/\W+/g, "_"), value: String(value) };
@@ -297,8 +307,8 @@
         metadata: {
           custom_fields: [
             field("Hair", p.name + " (" + p.id + ")"),
-            field("Packs", qty),
-            field("Price per pack", naira(p.price)),
+            field("Quantity", qty + " " + unitName(p, qty)),
+            field("Price each", naira(p.price) + " per " + unitName(p, 1)),
             field("Delivery fee", naira(fee) + " (" + z.zone + ")"),
             field("Customer name", v.name),
             field("Phone", v.phone),
@@ -320,7 +330,7 @@
       '<p>Order reference: <span class="ref">' + esc(ref) + "</span></p>" +
       '<ul class="next">' +
       "<li><strong>Receipt:</strong> sent to " + esc(v.email) + ".</li>" +
-      "<li><strong>Hair:</strong> " + esc(p.name) + ", " + qty + " pack" + (qty > 1 ? "s" : "") + ".</li>" +
+      "<li><strong>Hair:</strong> " + esc(p.name) + ", " + qty + " " + unitName(p, qty) + ".</li>" +
       "<li><strong>Delivering to:</strong> " + esc(v.address + ", " + v.city + ", " + v.state) + ".</li>" +
       "<li><strong>Arrives in:</strong> " + esc(z.days) + ". " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
       "</ul>" +

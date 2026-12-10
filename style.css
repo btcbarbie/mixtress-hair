@@ -103,6 +103,7 @@ h2 { font-size: 1.6rem; }
 .card .name { font-family: var(--display); font-weight: 600; font-size: 1.08rem; line-height: 1.2; }
 .card .meta { font-size: .82rem; color: var(--ink-soft); }
 .card .price { color: var(--pink-ink); font-weight: 700; font-size: 1.05rem; margin-top: 4px; }
+.card .price .per { color: var(--ink-soft); font-weight: 500; font-size: .78rem; }
 .card.out .ph img { filter: grayscale(.85) opacity(.65); }
 .card.out .price { color: var(--ink-soft); text-decoration: line-through; }
 

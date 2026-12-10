@@ -21,17 +21,17 @@ Copy one `{ ... }` block in `products.js`, give it a new `id` (lowercase, dashes
 ```js
 {
   id: "burmese-curl-18",           // used in the link: /#/hair/burmese-curl-18
-  name: "Burmese Curl",
+  name: "Burmese Curl",            // the custom name customers see
   texture: "Burmese curl",
   length: "18 inches (stretched)",
-  weight: "230g per pack",
-  perPack: "4 bundles in one pack",
-  fullHead: "1 pack for a sew-in with closure. 2 packs for extra fullness.",
-  price: 35000,                    // naira, no commas
+  sellBy: "bundle",                // "bundle" = price per bundle, "head" = price per full head
+  headBundles: 4,                  // only for sellBy "head": bundles in a full head
+  fullHead: "3 to 4 bundles for a sew-in with closure.",   // optional tip
+  price: 12000,                    // naira, no commas
   inStock: true,                   // false = shows "Sold out"
   tag: "New",                      // optional sticker; leave out for none
   photos: ["images/burmese-curl-18-1.jpg", "images/burmese-curl-18-2.jpg"],
-  description: "Honest description of the hair.",
+  description: "Description of the hair.",
   care: ["optional", "custom care notes"]   // optional; leave out for the default notes
 }
 ```
@@ -40,9 +40,13 @@ Sold out: set `inStock: false`. Price change: change `price`. Remove a hair: del
 
 ## Payments
 
-Paystack Inline popup with the **public** key only (`pk_live_...`). Order details (hair, packs, delivery, name, WhatsApp, address) are saved on the Paystack transaction as custom fields, so they show in the Paystack dashboard.
+Paystack Inline popup with the **public** key only (`pk_live_...`). Order details (hair, quantity, delivery, name, phone, address) are saved on the Paystack transaction as custom fields, so they show in the Paystack dashboard.
 
 Because this is a static site, the amount is set in the browser. **Before dispatching, check that the amount paid in Paystack matches the price list.**
+
+## Wording rule
+
+Hair is sold per bundle or per full head. Weight is never shown.
 
 ## Never put here
 
