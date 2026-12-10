@@ -47,7 +47,7 @@ h2 { font-size: 1.6rem; }
 .logo {
   font-family: var(--display); font-style: italic; font-weight: 700;
   font-size: 1.6rem; text-decoration: none; letter-spacing: -.01em;
-  color: var(--aqua);
+  color: var(--ink);
 }
 .logo .dot { color: var(--pink); }
 .logo.small { font-size: 1.3rem; }
@@ -74,8 +74,8 @@ h2 { font-size: 1.6rem; }
 .hero {
   padding: 40px 16px 44px;
   background:
-    radial-gradient(120% 90% at 100% 0%, var(--aqua) 0%, rgba(133, 206, 209, .45) 40%, transparent 70%),
-    var(--cream);
+    radial-gradient(90% 70% at 100% 0%, rgba(255, 255, 255, .35) 0%, transparent 60%),
+    linear-gradient(160deg, #A9DEE0 0%, var(--aqua) 55%, #74C4C8 100%);
 }
 .kicker {
   display: inline-block; margin: 0 0 14px; padding: 5px 12px; border-radius: 999px;
@@ -84,7 +84,7 @@ h2 { font-size: 1.6rem; }
 }
 .hero h1 { font-size: clamp(2.3rem, 10vw, 3.8rem); margin-bottom: 16px; }
 .hero h1 em { font-style: italic; font-weight: 700; color: var(--ink); background: linear-gradient(transparent 62%, rgba(255, 62, 154, .35) 62%); }
-.lede { font-size: 1.08rem; max-width: 34em; margin: 0 0 24px; color: var(--ink-soft); }
+.lede { font-size: 1.08rem; max-width: 34em; margin: 0 0 24px; color: var(--ink); }
 
 /* ---------- shop grid ---------- */
 .shop, .how, .faq { padding: 36px 16px; max-width: 1100px; margin: 0 auto; scroll-margin-top: 60px; }
@@ -210,7 +210,7 @@ h2 { font-size: 1.6rem; }
 
 /* ---------- footer ---------- */
 .foot { background: var(--ink); color: var(--cream); padding: 32px 16px 40px; text-align: center; }
-.foot .logo { color: var(--aqua); }
+.foot .logo { color: var(--cream); }
 .foot p { margin: 8px 0; }
 .foot .muted { color: #A9A49E; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
