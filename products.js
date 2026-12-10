@@ -8,7 +8,8 @@ window.SHOP = {
   // Set to false on launch day.
   comingSoon: true,
 
-  // WhatsApp Business number for questions and order follow-up.
+  // WhatsApp Business number. Optional: only shows as a small "Contact us"
+  // link in the footer. Ordering never needs it.
   // Format: country code + number, no "+", no spaces. Example: "2348012345678"
   whatsapp: "",
 
@@ -17,11 +18,22 @@ window.SHOP = {
   // Paystack PUBLIC key (starts with pk_live_). Never the secret key.
   paystackPublicKey: "",
 
-  // Delivery choices shown at checkout. Fees in naira.
+  // Shown on the thank-you screen and in the delivery FAQ.
+  dispatchNote: "Orders are packed and sent out within 24 hours (Monday to Saturday).",
+
+  // Delivery fee by state. The customer picks their state at checkout
+  // and the fee is added to their total automatically. Fees in naira.
   delivery: [
-    { id: "pickup",     label: "Pickup in Abuja",         fee: 0,    note: "We send the pickup spot on WhatsApp" },
-    { id: "abuja",      label: "Delivery within Abuja",   fee: 3000, note: "1 to 2 days" },
-    { id: "nationwide", label: "Delivery outside Abuja",  fee: 6000, note: "2 to 5 working days" }
+    { zone: "Abuja (FCT)", fee: 3000, days: "1 to 2 days",
+      states: ["FCT Abuja"] },
+    { zone: "North Central", fee: 5000, days: "2 to 4 working days",
+      states: ["Benue", "Kogi", "Kwara", "Nasarawa", "Niger", "Plateau"] },
+    { zone: "Lagos and South West", fee: 6000, days: "2 to 4 working days",
+      states: ["Lagos", "Ogun", "Oyo", "Osun", "Ondo", "Ekiti"] },
+    { zone: "South East and South South", fee: 6500, days: "3 to 5 working days",
+      states: ["Abia", "Anambra", "Ebonyi", "Enugu", "Imo", "Akwa Ibom", "Bayelsa", "Cross River", "Delta", "Edo", "Rivers"] },
+    { zone: "North West and North East", fee: 6500, days: "3 to 5 working days",
+      states: ["Kaduna", "Kano", "Katsina", "Kebbi", "Sokoto", "Zamfara", "Jigawa", "Adamawa", "Bauchi", "Borno", "Gombe", "Taraba", "Yobe"] }
   ]
 };
 

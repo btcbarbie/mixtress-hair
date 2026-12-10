@@ -177,11 +177,16 @@ h2 { font-size: 1.6rem; }
 .buy h3 { font-size: 1.3rem; }
 .field { display: block; margin-bottom: 14px; }
 .field > span { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
-.field input, .field textarea {
+.field select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+.hint { display: block; color: var(--ink-soft); font-size: .8rem; margin-top: 4px; }
+.totals small { font-weight: 400; font-size: .8rem; }
+.next { text-align: left; padding-left: 20px; margin: 14px 0; }
+.next li { margin-bottom: 6px; }
+.field input, .field textarea, .field select {
   width: 100%; font: inherit; font-size: 16px; padding: 12px 14px;
   border: 1.5px solid var(--line); border-radius: 12px; background: var(--cream); color: var(--ink);
 }
-.field input:focus, .field textarea:focus { outline: none; border-color: var(--aqua-deep); background: #fff; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--aqua-deep); background: #fff; }
 .qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
 .qty button { width: 46px; height: 44px; border: 0; background: var(--aqua-soft); font-size: 1.3rem; cursor: pointer; color: var(--ink); }
 .qty output { min-width: 46px; text-align: center; font-weight: 700; }

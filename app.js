@@ -56,16 +56,16 @@
     if (SHOP.whatsapp) {
       var wa = $("#waFoot");
       wa.hidden = false;
-      wa.href = waLink("Hi Mixtress Hair! I have a question.");
+      wa.href = waLink();
     }
     $("#year").textContent = new Date().getFullYear();
 
     var d = SHOP.delivery || [];
     $("#faqDelivery").innerHTML =
-      d.map(function (o) {
-        return "<strong>" + esc(o.label) + "</strong>: " + (o.fee ? naira(o.fee) : "free") + (o.note ? ". " + esc(o.note) : "") + ".";
-      }).join("<br>") +
-      "<br><br>We dispatch within 24 hours of payment (Monday to Saturday) and send you tracking details on WhatsApp.";
+      esc(SHOP.dispatchNote || "") + " Your delivery fee is worked out from your state at checkout:" +
+      "<ul>" + d.map(function (z) {
+        return "<li><strong>" + esc(z.zone) + "</strong>: " + naira(z.fee) + ", " + esc(z.days) + "</li>";
+      }).join("") + "</ul>";
   }
 
   // ---------------- home ----------------
@@ -124,7 +124,7 @@
       row("Hair type", "Human and synthetic blend") +
       "</tbody></table>" +
 
-      '<div class="honest"><strong>Honestly described</strong>' + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + '<p class="blend">' + BLEND_NOTE + "</p></div>" +
+      '<div class="honest"><strong>About this hair</strong>' + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + '<p class="blend">' + BLEND_NOTE + "</p></div>" +
 
       "<h3>Care notes</h3>" +
       '<ul class="care">' + care.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
@@ -147,67 +147,77 @@
     }, { passive: true });
   }
 
+  // ---------------- delivery by state ----------------
+  // Every state the shop delivers to, with its zone (fee + delivery time).
+  function stateList() {
+    var out = [];
+    (SHOP.delivery || []).forEach(function (z) {
+      (z.states || []).forEach(function (s) { out.push({ state: s, zone: z }); });
+    });
+    // FCT first, then A to Z.
+    return out.sort(function (a, b) {
+      if (/FCT/.test(a.state)) return -1;
+      if (/FCT/.test(b.state)) return 1;
+      return a.state.localeCompare(b.state);
+    });
+  }
+
   // ---------------- buy box ----------------
   function renderBuy(p) {
     var box = $("#buy");
 
     if (!p.inStock) {
       box.innerHTML =
-        "<h3>Sold out</h3><p>This one has sold out. Follow us to know the moment it is back.</p>" +
+        "<h3>Sold out</h3><p>This one has sold out. Follow us on Instagram to see the moment it is back.</p>" +
         '<div class="stack">' +
         '<a class="btn full" href="' + igLink + '" target="_blank" rel="noopener">Follow @' + esc(SHOP.instagram) + "</a>" +
-        (SHOP.whatsapp ? '<a class="btn full wa" href="' + waLink("Hi! Please tell me when " + p.name + " (" + shortLength(p.length) + ") is back in stock.") + '" target="_blank" rel="noopener">Tell me when it is back</a>' : "") +
         "</div>";
       return;
     }
 
-    var d = SHOP.delivery || [];
+    var states = stateList();
     box.innerHTML =
       "<h3>Order this hair</h3>" +
       '<form id="orderForm" novalidate>' +
       '<div class="field"><span>How many packs?</span>' +
       '<div class="qty"><button type="button" data-q="-1" aria-label="One less">&minus;</button><output id="qty">1</output><button type="button" data-q="1" aria-label="One more">+</button></div></div>' +
 
-      '<div class="field"><span>Delivery</span><div class="opts">' +
-      d.map(function (o, i) {
-        return '<label class="opt"><input type="radio" name="delivery" value="' + esc(o.id) + '"' + (i ? "" : " checked") + ">" +
-          "<span>" + esc(o.label) + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</span>" +
-          "<b>" + (o.fee ? naira(o.fee) : "Free") + "</b></label>";
-      }).join("") +
-      "</div></div>" +
-
       '<label class="field"><span>Full name</span><input name="name" autocomplete="name" required></label>' +
-      '<label class="field"><span>WhatsApp number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required></label>' +
-      '<label class="field"><span>Email (for your receipt)</span><input name="email" type="email" inputmode="email" autocomplete="email" required></label>' +
-      '<label class="field" id="addrField"><span>Delivery address</span><textarea name="address" rows="3" autocomplete="street-address" placeholder="House, street, area, city, state"></textarea></label>' +
+      '<label class="field"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required><small class="hint">The delivery rider calls this number.</small></label>' +
+      '<label class="field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required><small class="hint">Your receipt and order updates go here.</small></label>' +
+
+      '<label class="field"><span>State</span><select name="state" required>' +
+      '<option value="">Choose your state</option>' +
+      states.map(function (s, i) { return '<option value="' + i + '">' + esc(s.state) + "</option>"; }).join("") +
+      "</select></label>" +
+      '<label class="field"><span>City or area</span><input name="city" autocomplete="address-level2" placeholder="e.g. Gwarinpa, Wuse 2, Ikeja" required></label>' +
+      '<label class="field"><span>Delivery address</span><textarea name="address" rows="2" autocomplete="street-address" placeholder="House number, street, nearest landmark" required></textarea></label>' +
 
       '<div class="totals">' +
       '<div><span>Hair</span><span id="tHair"></span></div>' +
-      '<div><span>Delivery</span><span id="tDel"></span></div>' +
+      '<div><span>Delivery <small id="tDays" class="muted"></small></span><span id="tDel"></span></div>' +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
       (canPay()
         ? '<button class="btn full" type="submit" id="payBtn">Pay securely</button><p class="note">Card, bank transfer or USSD through Paystack.</p>'
-        : '<button class="btn full" type="button" disabled>Online payment opens soon</button>' +
-          (SHOP.whatsapp ? '<div class="stack"><a class="btn full wa" target="_blank" rel="noopener" href="' + waLink("Hi! I'm interested in " + p.name + " (" + shortLength(p.length) + ").") + '">Ask about this hair on WhatsApp</a></div>' : "")) +
+        : '<button class="btn full" type="button" disabled>Online payment opens soon</button>') +
       "</form>";
 
     var form = $("#orderForm");
     var qty = 1;
 
-    function fee() {
-      var id = (form.querySelector("input[name=delivery]:checked") || {}).value;
-      var o = d.filter(function (x) { return x.id === id; })[0];
-      return o ? o : { fee: 0, label: "" };
+    function zone() {
+      var i = form.elements.state.value;
+      return i === "" ? null : states[Number(i)];
     }
     function update() {
       $("#qty").textContent = qty;
-      var f = fee();
+      var z = zone();
       $("#tHair").textContent = naira(p.price * qty);
-      $("#tDel").textContent = f.fee ? naira(f.fee) : "Free";
-      $("#tAll").textContent = naira(p.price * qty + f.fee);
-      $("#addrField").hidden = f.id === "pickup";
+      $("#tDel").textContent = z ? naira(z.zone.fee) : "Choose your state";
+      $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
+      $("#tAll").textContent = naira(p.price * qty + (z ? z.zone.fee : 0));
     }
 
     form.addEventListener("click", function (e) {
@@ -220,23 +230,27 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!canPay()) return;
-      var f = fee();
+      var el = form.elements, z = zone();
       var v = {
-        name: form.elements.name.value.trim(),
-        phone: form.elements.phone.value.trim(),
-        email: form.elements.email.value.trim(),
-        address: form.elements.address.value.trim()
+        name: el.name.value.trim(),
+        phone: el.phone.value.trim(),
+        email: el.email.value.trim(),
+        city: el.city.value.trim(),
+        address: el.address.value.trim()
       };
       var problem =
-        !v.name ? "Please add your name." :
-        v.phone.replace(/\D/g, "").length < 10 ? "Please add a WhatsApp number we can reach." :
+        !v.name ? "Please add your full name." :
+        v.phone.replace(/\D/g, "").length < 10 ? "Please add a phone number the rider can call." :
         !/^\S+@\S+\.\S+$/.test(v.email) ? "Please add a valid email for your receipt." :
-        f.id !== "pickup" && v.address.length < 8 ? "Please add your full delivery address." : "";
+        !z ? "Please choose your state." :
+        v.city.length < 2 ? "Please add your city or area." :
+        v.address.length < 8 ? "Please add your full delivery address." : "";
       var err = $("#err");
       err.hidden = !problem;
       err.textContent = problem;
       if (problem) return;
-      pay(p, qty, f, v);
+      v.state = z.state;
+      pay(p, qty, z.zone, v);
     });
     update();
   }
@@ -257,20 +271,24 @@
     if (b) { b.disabled = false; b.textContent = "Pay securely"; }
   }
 
-  function pay(p, qty, del, v) {
+  function pay(p, qty, z, v) {
     var btn = $("#payBtn");
     btn.disabled = true;
     btn.textContent = "Opening payment...";
-    var total = p.price * qty + del.fee;
+    var total = p.price * qty + z.fee;
     var field = function (name, value) {
       return { display_name: name, variable_name: name.toLowerCase().replace(/\W+/g, "_"), value: String(value) };
     };
+    var parts = v.name.split(/\s+/);
 
     loadPaystack(function () {
       var popup = new window.PaystackPop();
       popup.newTransaction({
         key: SHOP.paystackPublicKey,
         email: v.email,
+        firstName: parts[0],
+        lastName: parts.slice(1).join(" "),
+        phone: v.phone,
         amount: total * 100, // kobo
         currency: "NGN",
         metadata: {
@@ -278,34 +296,32 @@
             field("Hair", p.name + " (" + p.id + ")"),
             field("Packs", qty),
             field("Price per pack", naira(p.price)),
-            field("Delivery", del.label + " " + naira(del.fee)),
+            field("Delivery fee", naira(z.fee) + " (" + z.zone + ")"),
             field("Customer name", v.name),
-            field("WhatsApp", v.phone),
-            field("Address", del.id === "pickup" ? "Pickup" : v.address)
+            field("Phone", v.phone),
+            field("Address", v.address + ", " + v.city + ", " + v.state)
           ]
         },
-        onSuccess: function (tx) { done(p, qty, del, v, total, tx.reference); },
+        onSuccess: function (tx) { done(p, qty, z, v, total, tx.reference); },
         onCancel: function () { showErr("Payment was cancelled. You can try again when you are ready."); },
         onError: function (e) { showErr((e && e.message) || "Something went wrong with the payment. Please try again."); }
       });
     });
   }
 
-  function done(p, qty, del, v, total, ref) {
-    var msg =
-      "Hi Mixtress Hair! I just paid for my order.\n" +
-      "Ref: " + ref + "\n" +
-      "Hair: " + p.name + " x " + qty + "\n" +
-      "Total: " + naira(total) + "\n" +
-      "Delivery: " + del.label + (del.id === "pickup" ? "" : "\nAddress: " + v.address) + "\n" +
-      "Name: " + v.name;
+  function done(p, qty, z, v, total, ref) {
     $("#buy").innerHTML =
       '<div class="done"><div class="big">&#127881;</div>' +
       "<h3>Thank you, " + esc(v.name.split(" ")[0]) + "!</h3>" +
-      "<p>Your payment of <strong>" + naira(total) + "</strong> went through.</p>" +
+      "<p>Your payment of <strong>" + naira(total) + "</strong> went through and your order is confirmed.</p>" +
       '<p>Order reference: <span class="ref">' + esc(ref) + "</span></p>" +
-      "<p>We will message you on WhatsApp within 24 hours to confirm delivery. A receipt is on its way to " + esc(v.email) + ".</p>" +
-      (SHOP.whatsapp ? '<div class="stack"><a class="btn full wa" target="_blank" rel="noopener" href="' + waLink(msg) + '">Send my order on WhatsApp</a></div>' : "") +
+      '<ul class="next">' +
+      "<li><strong>Receipt:</strong> sent to " + esc(v.email) + ".</li>" +
+      "<li><strong>Hair:</strong> " + esc(p.name) + ", " + qty + " pack" + (qty > 1 ? "s" : "") + ".</li>" +
+      "<li><strong>Delivering to:</strong> " + esc(v.address + ", " + v.city + ", " + v.state) + ".</li>" +
+      "<li><strong>Arrives in:</strong> " + esc(z.days) + ". " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
+      "</ul>" +
+      '<p class="note">Screenshot this page to keep your order reference.</p>' +
       "</div>";
   }
 
@@ -326,7 +342,7 @@
       detail.hidden = true;
       detail.innerHTML = "";
       home.hidden = false;
-      document.title = "Mixtress Hair | Blend bundles, honestly described";
+      document.title = "Mixtress Hair | A culture of good hair";
       if (location.hash.length > 1 && location.hash.indexOf("#/") !== 0) {
         var target = document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView();
