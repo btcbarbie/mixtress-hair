@@ -43,7 +43,7 @@ window.PRODUCTS = [
     inStock: true,
     tag: "Sample",
     photos: [],
-    description: "Soft, bouncy Burmese curls with a natural shine. This is a human and synthetic blend, so it holds its curl pattern well and costs far less than 100% human hair."
+    description: "Soft, bouncy Burmese curls with a natural shine. Holds its curl pattern well, wash after wash."
   },
   {
     id: "body-wave-20",
@@ -57,7 +57,7 @@ window.PRODUCTS = [
     inStock: true,
     tag: "Sample",
     photos: [],
-    description: "Loose, glossy S waves that fall softly. Human and synthetic blend: lighter on your head and on your pocket than full human hair."
+    description: "Loose, glossy S waves that fall softly and feel light on your head."
   },
   {
     id: "deep-wave-16",
@@ -71,6 +71,6 @@ window.PRODUCTS = [
     inStock: false,
     tag: "Sample",
     photos: [],
-    description: "Tight, defined waves for a full, voluminous look. Human and synthetic blend."
+    description: "Tight, defined waves for a full, voluminous look."
   }
 ];
