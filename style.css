@@ -47,6 +47,7 @@ h2 { font-size: 1.6rem; }
 .logo {
   font-family: var(--display); font-style: italic; font-weight: 700;
   font-size: 1.6rem; text-decoration: none; letter-spacing: -.01em;
+  color: var(--aqua);
 }
 .logo .dot { color: var(--pink); }
 .logo.small { font-size: 1.3rem; }
@@ -209,7 +210,7 @@ h2 { font-size: 1.6rem; }
 
 /* ---------- footer ---------- */
 .foot { background: var(--ink); color: var(--cream); padding: 32px 16px 40px; text-align: center; }
-.foot .logo { color: var(--cream); }
+.foot .logo { color: var(--aqua); }
 .foot p { margin: 8px 0; }
 .foot .muted { color: #A9A49E; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
