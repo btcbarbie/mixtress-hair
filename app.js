@@ -62,9 +62,9 @@
 
     var d = SHOP.delivery || [];
     $("#faqDelivery").innerHTML =
-      esc(SHOP.dispatchNote || "") + " Your delivery fee is worked out from your state at checkout:" +
+      esc(SHOP.dispatchNote || "") + " We deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
       "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>: " + naira(z.fee) + ", " + esc(z.days) + "</li>";
+        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + naira(z.fee) + " for 1 to 2 packs, " + naira(z.feeLarge || z.fee) + " for 3 or more. " + esc(z.days) + ".</li>";
       }).join("") + "</ul>";
   }
 
@@ -162,6 +162,8 @@
     });
   }
 
+  function feeFor(zone, qty) { return qty <= 2 ? zone.fee : (zone.feeLarge || zone.fee); }
+
   // ---------------- buy box ----------------
   function renderBuy(p) {
     var box = $("#buy");
@@ -215,15 +217,15 @@
       $("#qty").textContent = qty;
       var z = zone();
       $("#tHair").textContent = naira(p.price * qty);
-      $("#tDel").textContent = z ? naira(z.zone.fee) : "Choose your state";
+      $("#tDel").textContent = z ? naira(feeFor(z.zone, qty)) : "Choose your state";
       $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
-      $("#tAll").textContent = naira(p.price * qty + (z ? z.zone.fee : 0));
+      $("#tAll").textContent = naira(p.price * qty + (z ? feeFor(z.zone, qty) : 0));
     }
 
     form.addEventListener("click", function (e) {
       var b = e.target.closest("[data-q]");
       if (!b) return;
-      qty = Math.min(10, Math.max(1, qty + Number(b.dataset.q)));
+      qty = Math.min(SHOP.maxPacks || 6, Math.max(1, qty + Number(b.dataset.q)));
       update();
     });
     form.addEventListener("change", update);
@@ -275,7 +277,8 @@
     var btn = $("#payBtn");
     btn.disabled = true;
     btn.textContent = "Opening payment...";
-    var total = p.price * qty + z.fee;
+    var fee = feeFor(z, qty);
+    var total = p.price * qty + fee;
     var field = function (name, value) {
       return { display_name: name, variable_name: name.toLowerCase().replace(/\W+/g, "_"), value: String(value) };
     };
@@ -296,7 +299,7 @@
             field("Hair", p.name + " (" + p.id + ")"),
             field("Packs", qty),
             field("Price per pack", naira(p.price)),
-            field("Delivery fee", naira(z.fee) + " (" + z.zone + ")"),
+            field("Delivery fee", naira(fee) + " (" + z.zone + ")"),
             field("Customer name", v.name),
             field("Phone", v.phone),
             field("Address", v.address + ", " + v.city + ", " + v.state)

@@ -21,19 +21,24 @@ window.SHOP = {
   // Shown on the thank-you screen and in the delivery FAQ.
   dispatchNote: "Orders are packed and sent out within 24 hours (Monday to Saturday).",
 
-  // Delivery fee by state. The customer picks their state at checkout
-  // and the fee is added to their total automatically. Fees in naira.
+  // Delivery fee by state, based on GIG Logistics' own price calculator
+  // (giglogistics.com/shipping-price-calculator), sending from Abuja,
+  // checked 10 Dec 2026, rounded UP to the nearest N500 to cover packaging.
+  //   fee      = 1 to 2 packs (GIG 1 kg price)
+  //   feeLarge = 3 to 6 packs (GIG 3 kg price)
+  // The customer picks their state at checkout and the right fee is added
+  // to their total automatically. Gombe and Yobe are left out because GIG's
+  // calculator gives no price for them.
+  maxPacks: 6,
   delivery: [
-    { zone: "Abuja (FCT)", fee: 3000, days: "1 to 2 days",
-      states: ["FCT Abuja"] },
-    { zone: "North Central", fee: 5000, days: "2 to 4 working days",
-      states: ["Benue", "Kogi", "Kwara", "Nasarawa", "Niger", "Plateau"] },
-    { zone: "Lagos and South West", fee: 6000, days: "2 to 4 working days",
-      states: ["Lagos", "Ogun", "Oyo", "Osun", "Ondo", "Ekiti"] },
-    { zone: "South East and South South", fee: 6500, days: "3 to 5 working days",
-      states: ["Abia", "Anambra", "Ebonyi", "Enugu", "Imo", "Akwa Ibom", "Bayelsa", "Cross River", "Delta", "Edo", "Rivers"] },
-    { zone: "North West and North East", fee: 6500, days: "3 to 5 working days",
-      states: ["Kaduna", "Kano", "Katsina", "Kebbi", "Sokoto", "Zamfara", "Jigawa", "Adamawa", "Bauchi", "Borno", "Gombe", "Taraba", "Yobe"] }
+    { zone: "Abuja (FCT)", fee: 6000, feeLarge: 8000, days: "1 to 2 days",
+      states: ["FCT Abuja"] },        // GIG: 5,510 / 7,694
+    { zone: "Zone A", fee: 8000, feeLarge: 11000, days: "2 to 4 working days",
+      states: ["Bauchi", "Benue", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Nasarawa", "Niger", "Plateau", "Taraba", "Zamfara"] },   // GIG: 7,552 / 10,621
+    { zone: "Zone B", fee: 8500, feeLarge: 13000, days: "2 to 4 working days",
+      states: ["Abia", "Adamawa", "Anambra", "Delta", "Ebonyi", "Edo", "Enugu", "Imo", "Kwara", "Lagos", "Ogun", "Osun", "Oyo", "Rivers", "Sokoto"] },   // GIG: 8,198 / 12,614
+    { zone: "Zone C", fee: 10000, feeLarge: 14500, days: "3 to 5 working days",
+      states: ["Akwa Ibom", "Bayelsa", "Borno", "Cross River", "Ekiti", "Ondo"] }   // GIG: 9,380 / 14,322
   ]
 };
 
