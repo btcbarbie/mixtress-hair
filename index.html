@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mixtress Hair | Blend bundles, honestly described</title>
+  <meta name="description" content="Human and synthetic blend hair bundles, honestly described. Real lengths, real weights. Abuja based, delivering nationwide.">
+  <meta property="og:title" content="Mixtress Hair">
+  <meta property="og:description" content="Blend bundles, honestly described. Abuja based, delivering nationwide.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#85CED1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="notice" class="notice" hidden>Opening soon. First stock is on the way!</div>
+
+  <header class="top">
+    <a href="#" class="logo" aria-label="Mixtress Hair home">mixtress<span class="dot">.</span></a>
+    <nav class="top-links">
+      <a href="#shop">Shop</a>
+      <a href="#faq">FAQ</a>
+      <a class="ig" id="igTop" href="https://instagram.com/mixtresshair" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <main id="home">
+    <section class="hero">
+      <p class="kicker">Mixtress Hair Bundles</p>
+      <h1>Blend bundles,<br><em>honestly described.</em></h1>
+      <p class="lede">Soft human and synthetic blend hair. Real lengths, real weights, and no fake "100% human hair" claims. Abuja based, delivering nationwide.</p>
+      <a href="#shop" class="btn">Shop the hair</a>
+    </section>
+
+    <section id="shop" class="shop">
+      <div class="section-head">
+        <h2>Available now</h2>
+        <p id="count" class="muted"></p>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="how">
+      <h2>How ordering works</h2>
+      <ol class="steps">
+        <li><span>1</span><div><strong>Pick your hair</strong><p>Tap any bundle to see its length, weight and how many packs you need.</p></div></li>
+        <li><span>2</span><div><strong>Pay securely</strong><p>Card, bank transfer or USSD, all through Paystack.</p></div></li>
+        <li><span>3</span><div><strong>We confirm and send</strong><p>We message you on WhatsApp and dispatch your hair.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>Questions you ask us</h2>
+
+      <details>
+        <summary>Is this human hair?</summary>
+        <p>Our bundles are a <strong>blend of human hair and synthetic fibre</strong>. That makes them softer and more natural looking than full synthetic, at a much lower price than 100% human hair. We will never call a blend "human hair".</p>
+      </details>
+
+      <details>
+        <summary>Is the length real?</summary>
+        <p>Yes. Every length we list is measured with the hair pulled straight, from the weft to the tips. Curly and wavy textures spring up, so they look shorter on your head than when stretched. An 18 inch curl will sit shorter than 18 inches. That is normal, not short hair.</p>
+      </details>
+
+      <details>
+        <summary>Will it tangle?</summary>
+        <p>Any curly or wavy hair can tangle if it gets dry or rubs against clothes, and blends need a little more care than 100% human hair, especially at the ends. To keep it smooth:</p>
+        <ul>
+          <li>Finger detangle or use a wide tooth comb, starting from the tips.</li>
+          <li>Spritz with water and a light leave in conditioner.</li>
+          <li>Sleep in a satin bonnet or on a satin pillowcase.</li>
+          <li>Keep heavy oils away from the weft.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>How many packs make a full head?</summary>
+        <p>Each product page tells you how many bundles are in a pack and how many packs we recommend. As a guide, most heads need 1 pack for a sew-in with a closure and 2 packs for longer lengths or a fuller look. Not sure? Message us a photo of your style and we will tell you honestly.</p>
+      </details>
+
+      <details>
+        <summary>How long does delivery take?</summary>
+        <p id="faqDelivery"></p>
+      </details>
+
+      <details>
+        <summary>Can I return or exchange hair?</summary>
+        <p>For hygiene reasons, hair <strong>cannot be returned once the pack is opened, unbundled or installed</strong>.</p>
+        <p>Sealed, unopened packs can be exchanged within 3 days of delivery (you cover the delivery fee). If we send you the wrong item, we fix it at our cost.</p>
+      </details>
+
+      <details>
+        <summary>How do I pay, and is it safe?</summary>
+        <p>You pay through Paystack, a trusted Nigerian payment company, by card, bank transfer or USSD. We never see your card details. Your bank alert may show <strong>Liquidity Labs</strong>, our parent business.</p>
+      </details>
+
+      <details>
+        <summary>What if it sells out after I pay?</summary>
+        <p>We update stock as fast as we can, but if a pack sells out just after you pay, we give you a full refund or let you swap for another texture. Your choice.</p>
+      </details>
+    </section>
+  </main>
+
+  <!-- ============ PRODUCT PAGE ============ -->
+  <main id="detail" hidden></main>
+
+  <footer class="foot">
+    <a href="#" class="logo small">mixtress<span class="dot">.</span></a>
+    <p>A culture of good hair. Abuja based, nationwide delivery.</p>
+    <p class="foot-links">
+      <a id="igFoot" href="https://instagram.com/mixtresshair" target="_blank" rel="noopener">Instagram @mixtresshair</a>
+      <a id="waFoot" href="#" target="_blank" rel="noopener" hidden>WhatsApp us</a>
+    </p>
+    <p class="muted tiny">&copy; <span id="year"></span> Mixtress Hair</p>
+  </footer>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
