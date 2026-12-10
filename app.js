@@ -62,9 +62,9 @@
 
     var d = SHOP.delivery || [];
     $("#faqDelivery").innerHTML =
-      esc(SHOP.dispatchNote || "") + " We deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
+      esc(SHOP.dispatchNote || "") + " Abuja orders come by dispatch rider. Everywhere else, we deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
       "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + naira(z.fee) + " for 1 to 2 packs, " + naira(z.feeLarge || z.fee) + " for 3 or more. " + esc(z.days) + ".</li>";
+        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " for 1 to 2 packs, " + naira(z.feeLarge) + " for 3 or more. " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
       }).join("") + "</ul>";
   }
 

@@ -21,7 +21,7 @@ window.SHOP = {
   // Shown on the thank-you screen and in the delivery FAQ.
   dispatchNote: "Orders are packed and sent out within 24 hours (Monday to Saturday).",
 
-  // Delivery fee by state, based on GIG Logistics' own price calculator
+  // Delivery fee by state. Outside Abuja: based on GIG Logistics' own price calculator
   // (giglogistics.com/shipping-price-calculator), sending from Abuja,
   // checked 10 Dec 2026, rounded UP to the nearest N500 to cover packaging.
   //   fee      = 1 to 2 packs (GIG 1 kg price)
@@ -31,8 +31,9 @@ window.SHOP = {
   // calculator gives no price for them.
   maxPacks: 6,
   delivery: [
-    { zone: "Abuja (FCT)", fee: 6000, feeLarge: 8000, days: "1 to 2 days",
-      states: ["FCT Abuja"] },        // GIG: 5,510 / 7,694
+    // Abuja uses a local dispatch rider (not GIG): one flat fee, any number of packs.
+    { zone: "Abuja (FCT)", fee: 3500, feeLarge: 3500, days: "same day or next day", courier: "local dispatch rider",
+      states: ["FCT Abuja"] },
     { zone: "Zone A", fee: 8000, feeLarge: 11000, days: "2 to 4 working days",
       states: ["Bauchi", "Benue", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Nasarawa", "Niger", "Plateau", "Taraba", "Zamfara"] },   // GIG: 7,552 / 10,621
     { zone: "Zone B", fee: 8500, feeLarge: 13000, days: "2 to 4 working days",
