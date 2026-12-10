@@ -182,8 +182,8 @@
       '<label class="field" id="addrField"><span>Delivery address</span><textarea name="address" rows="3" autocomplete="street-address" placeholder="House, street, area, city, state"></textarea></label>' +
 
       '<div class="totals">' +
-      "<div><span>Hair</span><span id="tHair"></span></div>" +
-      "<div><span>Delivery</span><span id="tDel"></span></div>" +
+      '<div><span>Hair</span><span id="tHair"></span></div>' +
+      '<div><span>Delivery</span><span id="tDel"></span></div>' +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
