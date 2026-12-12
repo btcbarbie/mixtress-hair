@@ -122,7 +122,7 @@
     var head = { key: "head", one: "full head", many: "full heads", price: p.price, bundles: hb, free: !!p.test };
     var bundle = { key: "bundle", one: "bundle", many: "bundles", price: p.sellBy === "both" ? p.bundlePrice : p.price, bundles: 1, free: !!p.test };
     if (p.sellBy === "both") {
-      var sb = typeof p.stockBundles === "number" ? p.stockBundles : hb * 2;
+      var sb = bundleStock(p);
       head.max = Math.floor(sb / hb);
       bundle.max = sb;
       return head.max > 0 ? [head, bundle] : [bundle];
@@ -130,6 +130,9 @@
     if (p.sellBy === "head") { head.max = typeof p.stock === "number" ? p.stock : 4; return [head]; }
     bundle.max = typeof p.stock === "number" ? p.stock : 16;
     return [bundle];
+  }
+  function bundleStock(p) {
+    return typeof p.stockBundles === "number" ? p.stockBundles : (p.headBundles || 4) * 2;
   }
   function unitName(o, n) { return n === 1 ? o.one : o.many; }
   function small() { return SHOP.smallOrderBundles || 8; }
@@ -216,10 +219,79 @@
     });
   }
 
-  // Bigger orders cost more to send. A full head counts as its bundles.
-  function feeFor(zone, qty, o) {
-    if (o.free) return 0;
-    var bundles = qty * o.bundles;
+  // ---------------- cart ----------------
+  // The cart is saved on the shopper's phone, so it is still there if they
+  // leave and come back. Each line: { id, opt: "head" or "bundle", qty }.
+  var CART_KEY = "mixtress-cart";
+  var cart = [];
+
+  function byId(id) { return PRODUCTS.filter(function (x) { return x.id === id; })[0]; }
+  function optFor(p, key) { return p ? options(p).filter(function (o) { return o.key === key; })[0] : null; }
+
+  // How many more of this option the shopper can add, after what is already
+  // in the cart (leaving out the line "skip"). Full heads and single bundles
+  // of a "both" hair share one bundle stock.
+  function room(p, o, skip) {
+    var used = 0;
+    cart.forEach(function (l) {
+      if (l === skip || l.id !== p.id) return;
+      if (p.sellBy === "both") used += l.qty * optFor(p, l.opt).bundles;
+      else if (l.opt === o.key) used += l.qty;
+    });
+    if (p.sellBy === "both") return Math.max(0, Math.floor((bundleStock(p) - used) / o.bundles));
+    return Math.max(0, o.max - used);
+  }
+  function lineOk(l) {
+    var p = l && byId(l.id), o = optFor(p, l && l.opt);
+    return !!(o && status(p) === "in" && hasPrice(o.price));
+  }
+
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* private browsing */ }
+    var n = cart.reduce(function (s, l) { return s + l.qty; }, 0);
+    var badge = $("#cartCount");
+    if (badge) { badge.textContent = n; badge.hidden = !n; }
+  }
+  // Drops hairs that sold out or changed, and trims quantities to the stock left.
+  function tidyCart(saved) {
+    var old = saved || cart;
+    cart = [];
+    (Array.isArray(old) ? old : []).forEach(function (l) {
+      if (!lineOk(l)) return;
+      var p = byId(l.id), o = optFor(p, l.opt);
+      var n = Math.min(Math.floor(Number(l.qty)) || 0, room(p, o, null));
+      if (n < 1) return;
+      var same = cart.filter(function (c) { return c.id === l.id && c.opt === l.opt; })[0];
+      if (same) same.qty += n; else cart.push({ id: l.id, opt: l.opt, qty: n });
+    });
+    saveCart();
+  }
+  function loadCart() {
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch (e) { saved = []; }
+    tidyCart(saved);
+  }
+  function addToCart(p, o, qty) {
+    var n = Math.min(qty, room(p, o, null));
+    if (n < 1) return 0;
+    var line = cart.filter(function (l) { return l.id === p.id && l.opt === o.key; })[0];
+    if (line) line.qty += n; else cart.push({ id: p.id, opt: o.key, qty: n });
+    saveCart();
+    return n;
+  }
+  // The cart as full details, for showing and paying.
+  function cartItems() {
+    return cart.map(function (l) {
+      var p = byId(l.id), o = optFor(p, l.opt);
+      return { line: l, p: p, o: o, qty: l.qty, total: o.price * l.qty };
+    });
+  }
+
+  // One delivery fee for the whole cart. Bigger parcels cost more to send;
+  // a full head counts as its bundles.
+  function cartFee(zone, items) {
+    var bundles = items.reduce(function (s, it) { return s + (it.o.free ? 0 : it.qty * it.o.bundles); }, 0);
+    if (!bundles) return 0;
     return bundles <= small() ? zone.fee : (zone.feeLarge || zone.fee);
   }
 
@@ -258,7 +330,13 @@
       return;
     }
 
-    var states = stateList();
+    if (!canPay(p)) {
+      box.innerHTML =
+        "<h3>Order this hair</h3>" +
+        '<button class="btn full" type="button" disabled>Online payment opens soon</button>';
+      return;
+    }
+
     box.innerHTML =
       "<h3>Order this hair</h3>" +
       '<form id="orderForm" novalidate>' +
@@ -269,7 +347,82 @@
         : "") +
       '<div class="field"><span id="qtyLabel"></span>' +
       '<div class="qty"><button type="button" data-q="-1" aria-label="One less">&minus;</button><output id="qty">1</output><button type="button" data-q="1" aria-label="One more">+</button></div></div>' +
+      '<div class="totals"><div class="grand"><span>Price</span><b id="tHair"></b></div></div>' +
+      '<p class="hint" id="inCart" hidden></p>' +
+      '<button class="btn full" type="submit" id="addBtn">Add to cart</button>' +
+      '<p class="note">Add more hairs if you like. You pay once, with one delivery fee, at checkout.</p>' +
+      "</form>";
 
+    var form = $("#orderForm");
+    var qty = 1;
+    function opt() {
+      var r = form.elements.opt;
+      return opts[r ? Number(r.value) : 0];
+    }
+    function update() {
+      var o = opt(), left = room(p, o, null);
+      qty = Math.min(Math.max(left, 1), Math.max(1, qty));
+      $("#qtyLabel").textContent = o.key === "head" ? "How many full heads?" : "How many bundles?";
+      $("#qty").textContent = qty;
+      $("#tHair").textContent = naira(o.price * qty);
+      var have = cart.filter(function (l) { return l.id === p.id; }).map(function (l) {
+        var lo = optFor(p, l.opt);
+        return l.qty + " " + unitName(lo, l.qty);
+      });
+      var note = (have.length ? "Already in your cart: " + have.join(" and ") + ". " : "") +
+        (left < 1 ? "That is all we have of this one." : "");
+      $("#inCart").textContent = note;
+      $("#inCart").hidden = !note;
+      $("#addBtn").disabled = left < 1;
+    }
+
+    form.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (!b) return;
+      qty = Math.min(room(p, opt(), null), Math.max(1, qty + Number(b.dataset.q)));
+      update();
+    });
+    form.addEventListener("change", update);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var o = opt(), n = addToCart(p, o, qty);
+      if (!n) return update();
+      box.innerHTML =
+        '<div class="added"><h3>Added to your cart</h3>' +
+        "<p>" + esc(p.name) + ", " + n + " " + unitName(o, n) + ".</p>" +
+        '<div class="stack">' +
+        '<a class="btn full" href="#/cart">Go to checkout</a>' +
+        '<a class="btn ghost full" href="#shop">Keep shopping</a>' +
+        "</div>" +
+        '<p class="note"><button type="button" class="linkish" id="addMore">Add more of this hair</button></p>' +
+        "</div>";
+      $("#addMore").addEventListener("click", function () { renderBuy(p); });
+    });
+    update();
+  }
+
+  // ---------------- cart page + checkout ----------------
+  function renderCart() {
+    tidyCart();
+    var el = $("#detail");
+    window.scrollTo(0, 0);
+    if (!cart.length) {
+      el.innerHTML =
+        '<a class="back" href="#shop">&larr; All hair</a>' +
+        '<div class="cart-page"><h1>Your cart</h1>' +
+        '<div class="buy"><p>Your cart is empty.</p><a class="btn full" href="#shop">Shop the hair</a></div></div>';
+      return;
+    }
+
+    var states = stateList();
+    var payable = cart.every(function (l) { return canPay(byId(l.id)); });
+    el.innerHTML =
+      '<a class="back" href="#shop">&larr; Keep shopping</a>' +
+      '<div class="cart-page"><h1>Your cart</h1>' +
+      '<ul class="lines" id="lines"></ul>' +
+      '<div class="buy" id="buy">' +
+      "<h3>Delivery details</h3>" +
+      '<form id="orderForm" novalidate>' +
       '<label class="field"><span>Full name</span><input name="name" autocomplete="name" required></label>' +
       '<label class="field"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required><small class="hint">The delivery rider calls this number.</small></label>' +
       '<label class="field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required><small class="hint">Your receipt and order updates go here.</small></label>' +
@@ -287,44 +440,57 @@
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
-      (canPay(p)
+      (payable
         ? '<button class="btn full" type="submit" id="payBtn">Pay securely</button><p class="note">Card, bank transfer or USSD through Paystack.</p>'
         : '<button class="btn full" type="button" disabled>Online payment opens soon</button>') +
-      "</form>";
+      "</form></div></div>";
 
-    var form = $("#orderForm");
-    var qty = 1;
-    function opt() {
-      var r = form.elements.opt;
-      return opts[r ? Number(r.value) : 0];
-    }
-
+    var form = $("#orderForm"), list = $("#lines");
     function zone() {
       var i = form.elements.state.value;
       return i === "" ? null : states[Number(i)];
     }
     function update() {
-      var o = opt();
-      qty = Math.min(o.max, Math.max(1, qty));
-      $("#qtyLabel").textContent = o.key === "head" ? "How many full heads?" : "How many bundles?";
-      $("#qty").textContent = qty;
-      var z = zone();
-      $("#tHair").textContent = naira(o.price * qty);
-      $("#tDel").textContent = z ? naira(feeFor(z.zone, qty, o)) : "Choose your state";
+      if (!cart.length) return renderCart();
+      var items = cartItems();
+      list.innerHTML = items.map(function (it, i) {
+        return (
+          '<li class="line">' +
+          '<img src="' + esc(photos(it.p)[0]) + '" alt="' + esc(it.p.name) + '">' +
+          '<div class="l-info">' +
+          '<a class="l-name" href="#/hair/' + esc(it.p.id) + '">' + esc(it.p.name) + "</a>" +
+          "<small>" + (it.o.key === "head" ? "Full head" : "Single bundle") + ", " + naira(it.o.price) + " each</small>" +
+          '<div class="l-row">' +
+          '<div class="qty small"><button type="button" data-l="' + i + '" data-q="-1" aria-label="One less">&minus;</button><output>' + it.qty + "</output>" +
+          '<button type="button" data-l="' + i + '" data-q="1" aria-label="One more"' + (room(it.p, it.o, it.line) <= it.qty ? " disabled" : "") + ">+</button></div>" +
+          "<b>" + naira(it.total) + "</b></div>" +
+          '<button type="button" class="remove" data-rm="' + i + '">Remove</button>' +
+          "</div></li>"
+        );
+      }).join("");
+      var hair = items.reduce(function (s, it) { return s + it.total; }, 0);
+      var z = zone(), fee = z ? cartFee(z.zone, items) : 0;
+      $("#tHair").textContent = naira(hair);
+      $("#tDel").textContent = z ? naira(fee) : "Choose your state";
       $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
-      $("#tAll").textContent = naira(o.price * qty + (z ? feeFor(z.zone, qty, o) : 0));
+      $("#tAll").textContent = naira(hair + fee);
     }
 
-    form.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-q]");
-      if (!b) return;
-      qty = Math.min(opt().max, Math.max(1, qty + Number(b.dataset.q)));
+    list.addEventListener("click", function (e) {
+      var rm = e.target.closest("[data-rm]"), q = e.target.closest("[data-q]");
+      if (rm) {
+        cart.splice(Number(rm.dataset.rm), 1);
+      } else if (q) {
+        var l = cart[Number(q.dataset.l)], p = byId(l.id), o = optFor(p, l.opt);
+        l.qty = Math.min(room(p, o, l), Math.max(1, l.qty + Number(q.dataset.q)));
+      } else return;
+      saveCart();
       update();
     });
     form.addEventListener("change", update);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!canPay(p)) return;
+      if (!payable) return;
       var el = form.elements, z = zone();
       var v = {
         name: el.name.value.trim(),
@@ -345,7 +511,7 @@
       err.textContent = problem;
       if (problem) return;
       v.state = z.state;
-      pay(p, opt(), qty, z.zone, v);
+      pay(cartItems(), z.zone, v);
     });
     update();
   }
@@ -366,12 +532,15 @@
     if (b) { b.disabled = false; b.textContent = "Pay securely"; }
   }
 
-  function pay(p, o, qty, z, v) {
+  function itemText(it) { return it.p.name + ", " + it.qty + " " + unitName(it.o, it.qty); }
+
+  function pay(items, zn, v) {
     var btn = $("#payBtn");
     btn.disabled = true;
     btn.textContent = "Opening payment...";
-    var fee = feeFor(z, qty, o);
-    var total = o.price * qty + fee;
+    var hair = items.reduce(function (s, it) { return s + it.total; }, 0);
+    var fee = cartFee(zn, items);
+    var total = hair + fee;
     var field = function (name, value) {
       return { display_name: name, variable_name: name.toLowerCase().replace(/\W+/g, "_"), value: String(value) };
     };
@@ -388,38 +557,41 @@
         amount: total * 100, // kobo
         currency: "NGN",
         metadata: {
+          cart: items.map(function (it) { return { id: it.p.id, opt: it.o.key, qty: it.qty, price: it.o.price }; }),
           custom_fields: [
-            field("Hair", p.name + " (" + p.id + ")"),
-            field("Quantity", qty + " " + unitName(o, qty)),
-            field("Price each", naira(o.price) + " per " + o.one),
-            field("Delivery fee", naira(fee) + " (" + z.zone + ")"),
+            field("Hair", items.map(function (it) { return itemText(it) + " (" + naira(it.o.price) + " each)"; }).join("; ")),
+            field("Hair total", naira(hair)),
+            field("Delivery fee", naira(fee) + " (" + zn.zone + ")"),
             field("Customer name", v.name),
             field("Phone", v.phone),
             field("Address", v.address + ", " + v.city + ", " + v.state)
           ]
         },
-        onSuccess: function (tx) { done(p, o, qty, z, v, total, tx.reference); },
+        onSuccess: function (tx) { done(items, v, total, tx.reference); },
         onCancel: function () { showErr("Payment was cancelled. You can try again when you are ready."); },
         onError: function (e) { showErr((e && e.message) || "Something went wrong with the payment. Please try again."); }
       });
     });
   }
 
-  function done(p, o, qty, z, v, total, ref) {
-    $("#buy").classList.add("is-done");
-    $("#buy").innerHTML =
+  function done(items, v, total, ref) {
+    cart = [];
+    saveCart();
+    $("#detail").innerHTML =
+      '<div class="cart-page"><div class="buy is-done">' +
       '<div class="done"><div class="big">&#127881;</div>' +
       "<h3>Thank you, " + esc(v.name.split(" ")[0]) + "!</h3>" +
       "<p>Your payment of <strong>" + naira(total) + "</strong> went through and your order is confirmed.</p>" +
       '<p>Order reference: <span class="ref">' + esc(ref) + "</span></p>" +
       '<ul class="next">' +
       "<li><strong>Receipt:</strong> sent to " + esc(v.email) + ".</li>" +
-      "<li><strong>Hair:</strong> " + esc(p.name) + ", " + qty + " " + unitName(o, qty) + ".</li>" +
+      "<li><strong>Hair:</strong> " + items.map(function (it) { return esc(itemText(it)); }).join("; ") + ".</li>" +
       "<li><strong>Delivering to:</strong> " + esc(v.address + ", " + v.city + ", " + v.state) + ".</li>" +
       "<li><strong>Delivery:</strong> " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
       "</ul>" +
       '<p class="note">Screenshot this page to keep your order reference.</p>' +
-      "</div>";
+      "</div></div></div>";
+    window.scrollTo(0, 0);
   }
 
   // ---------------- routing ----------------
@@ -427,13 +599,19 @@
   function route() {
     var m = location.hash.match(/^#\/hair\/([\w-]+)/);
     var p = m && PRODUCTS.filter(function (x) { return x.id === m[1]; })[0];
+    var isCart = /^#\/cart\b/.test(location.hash);
     var home = $("#home"), detail = $("#detail");
-    if (p) {
+    if (p || isCart) {
       if (!home.hidden) lastScroll = window.scrollY;
       home.hidden = true;
       detail.hidden = false;
-      document.title = p.name + " | Mixtress Hair";
-      renderDetail(p);
+      if (p) {
+        document.title = p.name + " | Mixtress Hair";
+        renderDetail(p);
+      } else {
+        document.title = "Your cart | Mixtress Hair";
+        renderCart();
+      }
     } else {
       var wasDetail = !detail.hidden;
       detail.hidden = true;
@@ -450,6 +628,7 @@
   }
 
   setupChrome();
+  loadCart();
   renderGrid();
   window.addEventListener("hashchange", route);
   route();
