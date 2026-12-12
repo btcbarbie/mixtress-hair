@@ -51,3 +51,7 @@ Hair is sold per bundle or per full head. Weight is never shown.
 ## Never put here
 
 The Paystack **secret** key (`sk_...`). This repo is public.
+
+## After every change
+
+Bump the `?v=` number on the three file links in `index.html` (style.css, products.js, app.js). GitHub Pages lets phones keep old copies for 10 minutes, and the new number makes them fetch the fresh files straight away.
