@@ -68,7 +68,7 @@
     $("#faqDelivery").innerHTML =
       esc(SHOP.dispatchNote || "") + " Abuja orders come by dispatch rider. Everywhere else, we deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
       "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles). " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
+        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles)." : naira(z.fee) + " flat.") + "</li>";
       }).join("") + "</ul>";
   }
 
@@ -283,7 +283,7 @@
 
       '<div class="totals">' +
       '<div><span>Hair</span><span id="tHair"></span></div>' +
-      '<div><span>Delivery <small id="tDays" class="muted"></small></span><span id="tDel"></span></div>' +
+      '<div><span>Delivery</span><span id="tDel"></span></div>' +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
@@ -311,7 +311,6 @@
       var z = zone();
       $("#tHair").textContent = naira(o.price * qty);
       $("#tDel").textContent = z ? naira(feeFor(z.zone, qty, o)) : "Choose your state";
-      $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
       $("#tAll").textContent = naira(o.price * qty + (z ? feeFor(z.zone, qty, o) : 0));
     }
 
@@ -339,7 +338,7 @@
         !/^\S+@\S+\.\S+$/.test(v.email) ? "Please add a valid email for your receipt." :
         !z ? "Please choose your state." :
         v.city.length < 2 ? "Please add your city or area." :
-        v.address.length < 8 ? "Please add your full delivery address." : "";
+        v.address.length < 3 ? "Please add your delivery address." : "";
       var err = $("#err");
       err.hidden = !problem;
       err.textContent = problem;
@@ -415,7 +414,7 @@
       "<li><strong>Receipt:</strong> sent to " + esc(v.email) + ".</li>" +
       "<li><strong>Hair:</strong> " + esc(p.name) + ", " + qty + " " + unitName(o, qty) + ".</li>" +
       "<li><strong>Delivering to:</strong> " + esc(v.address + ", " + v.city + ", " + v.state) + ".</li>" +
-      "<li><strong>Arrives in:</strong> " + esc(z.days) + ". " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
+      "<li><strong>Delivery:</strong> " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
       "</ul>" +
       '<p class="note">Screenshot this page to keep your order reference.</p>' +
       "</div>";
