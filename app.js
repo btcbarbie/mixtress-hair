@@ -68,7 +68,7 @@
     $("#faqDelivery").innerHTML =
       esc(SHOP.dispatchNote || "") + " Abuja orders come by dispatch rider. Everywhere else, we deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
       "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles)." : naira(z.fee) + " flat.") + "</li>";
+        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles). " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
       }).join("") + "</ul>";
   }
 
@@ -283,7 +283,7 @@
 
       '<div class="totals">' +
       '<div><span>Hair</span><span id="tHair"></span></div>' +
-      '<div><span>Delivery</span><span id="tDel"></span></div>' +
+      '<div><span>Delivery <small id="tDays" class="muted"></small></span><span id="tDel"></span></div>' +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
@@ -311,6 +311,7 @@
       var z = zone();
       $("#tHair").textContent = naira(o.price * qty);
       $("#tDel").textContent = z ? naira(feeFor(z.zone, qty, o)) : "Choose your state";
+      $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
       $("#tAll").textContent = naira(o.price * qty + (z ? feeFor(z.zone, qty, o) : 0));
     }
 
@@ -405,6 +406,7 @@
   }
 
   function done(p, o, qty, z, v, total, ref) {
+    $("#buy").classList.add("is-done");
     $("#buy").innerHTML =
       '<div class="done"><div class="big">&#127881;</div>' +
       "<h3>Thank you, " + esc(v.name.split(" ")[0]) + "!</h3>" +

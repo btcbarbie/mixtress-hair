@@ -215,9 +215,16 @@ h2 { font-size: 1.6rem; }
 .totals .grand b { color: var(--pink-ink); }
 .note { font-size: .85rem; color: var(--ink-soft); text-align: center; margin: 10px 0 0; }
 .err { color: #B3261E; font-weight: 700; font-size: .9rem; margin: 0 0 10px; }
-.done { text-align: center; }
+/* Thank-you card, in brand colours: soft aqua card, pink accents, charcoal text */
+.buy.is-done { background: var(--aqua-soft); border: 2px solid var(--aqua); border-top: 6px solid var(--pink); }
+.done { text-align: center; color: var(--ink); }
 .done .big { font-size: 3rem; }
-.done .ref { font-family: ui-monospace, Menlo, monospace; background: var(--aqua-soft); padding: 4px 10px; border-radius: 8px; }
+.done h3 { color: var(--ink); }
+.done > p strong { color: var(--pink-ink); }
+.done .ref { font-family: ui-monospace, Menlo, monospace; background: #fff; color: var(--ink); border: 1.5px dashed var(--aqua-deep); padding: 4px 10px; border-radius: 8px; }
+.done .next { background: #fff; border-radius: 14px; padding: 14px 16px 14px 34px; }
+.done .next li::marker { color: var(--pink); }
+.done .next strong { color: var(--ink); }
 .stack { display: grid; gap: 10px; margin-top: 14px; }
 
 /* ---------- footer ---------- */
