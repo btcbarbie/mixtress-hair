@@ -234,7 +234,16 @@
       return;
     }
 
-    if (st === "out" || !hasPrice(opts[0].price) || opts[0].max < 1) {
+    if (st === "in" && !hasPrice(opts[0].price)) {
+      box.innerHTML =
+        "<h3>Price coming soon</h3><p>We are setting the price for this hair. Follow us on Instagram to see it first.</p>" +
+        '<div class="stack">' +
+        '<a class="btn full" href="' + igLink + '" target="_blank" rel="noopener">Follow @' + esc(SHOP.instagram) + "</a>" +
+        "</div>";
+      return;
+    }
+
+    if (st === "out" || opts[0].max < 1) {
       box.innerHTML =
         "<h3>Sold out</h3><p>This one has sold out. Follow us on Instagram to see the moment it is back.</p>" +
         '<div class="stack">' +
