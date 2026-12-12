@@ -138,8 +138,8 @@
     var st = status(p), opts = options(p), main = opts[0];
     var blend = p.blend !== false;
     var soldAs =
-      p.sellBy === "both" ? "Full head" + (p.headBundles ? " (" + p.headBundles + " bundles)" : "") + " or single bundles" :
-      main.key === "head" ? "Full head" + (p.headBundles ? " (" + p.headBundles + " bundles)" : "") : "Single bundle";
+      p.sellBy === "both" ? "Full head or single bundles" :
+      main.key === "head" ? "Full head" : "Single bundle";
     var priceLine = hasPrice(main.price)
       ? naira(main.price) + " <small>per " + main.one + "</small>" +
         (opts[1] && hasPrice(opts[1].price) ? ' <small class="also">or ' + naira(opts[1].price) + " per " + opts[1].one + "</small>" : "")

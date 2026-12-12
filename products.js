@@ -59,7 +59,8 @@ window.SHOP = {
 //                      Both share one stock: stockBundles. headBundles is
 //                      how many bundles make a head. Selling singles uses up
 //                      heads automatically on the site.
-//  headBundles: bundles in one full head (also used for the delivery fee).
+//  headBundles: bundles in one full head. Not shown to shoppers: used only
+//               for the delivery fee and for "both" stock.
 //  price: naira. Leave it null when the price is not set yet.
 //  blend: false = do NOT call it a blend (unconfirmed or synthetic).
 //         hairType can then say what it is, once confirmed.
@@ -82,7 +83,6 @@ window.PRODUCTS = [
     stock: 1,
     texture: "Straight, layered",
     length: "",
-    fullHead: "6 layered bundles.",
     blend: false,
     photos: [],
     description: "Feather-soft, graduated bundles made for bouncy, face-framing bobs and flip-over sew-ins. Lightweight with natural movement for effortless daily wear.",
@@ -98,8 +98,7 @@ window.PRODUCTS = [
     stock: 3,
     texture: "Bouncy spiral curls",
     colour: "Jet black",
-    length: "Mixed lengths",
-    fullHead: "3 bundles and a closure.",
+    length: "",
     photos: [],
     description: "Soft, bouncy jet-black spiral curls that hold their shape for weeks without stiffening. Perfect for full sew-ins, half-up braided ponytails, and boho installs.",
     care: ["Mist with water and mousse, and finger-comb only.", WASH, BONNET, WEFT]
@@ -116,7 +115,6 @@ window.PRODUCTS = [
     texture: "Loose S-wave",
     colour: "Natural off-black (1B)",
     length: "",
-    fullHead: "About 8 bundles, all the same length. Need just a few? Buy single bundles.",
     photos: [],
     description: "Airy, flowing S-waves that blend seamlessly with relaxed or pressed hair. Buy a full set for a soft wavy sew-in, or grab single bundles for braid accents.",
     care: ["Finger-detangle with a water mist. Don't dry-brush.", WASH, BONNET, WEFT]
@@ -130,9 +128,9 @@ window.PRODUCTS = [
     stock: 2,
     texture: "Silky straight",
     colour: "Natural off-black (1B)",
-    length: "28 inches",
+    length: "",
     photos: [],
-    description: "Lightweight 28\" silky straight hair in a natural off-black (1B) shade that mimics freshly pressed hair. Great for bone-straight installs, sleek ponytails, or wand curls.",
+    description: "Lightweight silky straight hair in a natural off-black (1B) shade that mimics freshly pressed hair. Great for bone-straight installs, sleek ponytails, or wand curls.",
     blendNote: "A human and synthetic blend, not 100% human hair. It takes low to medium heat, so you can straighten or wand curl it. Do not bleach or dye it.",
     care: ["Accepts low to medium heat. Wrap it at night.", WASH, WEFT]
   },
@@ -160,7 +158,6 @@ window.PRODUCTS = [
     texture: "Deep wave",
     colour: "Rich Burgundy (99J)",
     length: "",
-    fullHead: "About 8 bundles, all the same length.",
     photos: [],
     description: "Rich, deep-wave wine burgundy curls with a glossy wet-look finish. No bleaching needed. Separates cleanly for Jayda Wayda braids, boho styles, and curly sew-ins.",
     care: ["Refresh with water and a light leave-in.", WASH, BONNET, WEFT]
@@ -174,8 +171,7 @@ window.PRODUCTS = [
     price: 30000,
     stock: 3,
     colour: "Natural colour",
-    length: "Mixed lengths",
-    fullHead: "3 bundles and a 2x6 closure.",
+    length: "",
     photos: [],
     description: "Thick from root to tip with a clean, double-drawn finish. Soft, tangle-resistant, and built for sharp bobs, layered sew-ins, and polished everyday installs.",
     care: ["Flat-iron on low heat for a razor-sharp finish.", WASH, BONNET, WEFT]
