@@ -106,6 +106,8 @@ h2 { font-size: 1.6rem; }
 .card .price .per { color: var(--ink-soft); font-weight: 500; font-size: .78rem; }
 .card.out .ph img { filter: grayscale(.85) opacity(.65); }
 .card.out .price { color: var(--ink-soft); text-decoration: line-through; }
+.card .price .also, .pd-price .also { display: block; color: var(--ink-soft); font-weight: 500; font-size: .78rem; }
+.pd-price .also { font-size: .9rem; margin-top: 2px; }
 
 .sticker {
   position: absolute; top: 10px; left: 10px; z-index: 2;
@@ -113,6 +115,7 @@ h2 { font-size: 1.6rem; }
   background: var(--pink); color: #fff; transform: rotate(-4deg);
 }
 .sticker.sold { background: var(--ink); color: #fff; }
+.sticker.soon { background: var(--aqua); color: var(--ink); }
 .sticker.right { left: auto; right: 10px; transform: rotate(4deg); background: var(--aqua); color: var(--ink); }
 
 /* ---------- how it works ---------- */
@@ -162,6 +165,7 @@ h2 { font-size: 1.6rem; }
 .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
 .pill.in { background: var(--aqua); color: var(--ink); }
 .pill.out { background: var(--ink); color: #fff; }
+.pill.soon { background: var(--pink); color: #fff; }
 
 .specs { width: 100%; border-collapse: collapse; margin: 18px 0; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
 .specs th, .specs td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .95rem; }
@@ -175,6 +179,13 @@ h2 { font-size: 1.6rem; }
 .care li { margin-bottom: 4px; }
 
 /* ---------- buy box ---------- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label > span { display: block; text-align: center; padding: 10px 8px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 600; background: #fff; }
+.seg label > span small { display: block; font-weight: 500; color: var(--ink-soft); }
+.seg input:checked + span { border-color: var(--pink); background: #FFF0F7; }
+.seg input:focus-visible + span { outline: 2px solid var(--pink); outline-offset: 2px; }
 .buy { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 16px; }
 .buy h3 { font-size: 1.3rem; }
 .field { display: block; margin-bottom: 14px; }

@@ -46,53 +46,138 @@ window.SHOP = {
 
 // ---------------------------------------------------------------------
 //  PRODUCTS
-//  Copy one { ... } block to add a new hair. Change inStock to false
-//  when it sells out. Photos go in the images folder.
+//  Copy one { ... } block to add a new hair. Photos go in the images folder.
 //
-//  sellBy: "bundle" = price is for ONE bundle, customer chooses how many.
-//          "head"   = price is for a FULL HEAD; set headBundles to how
-//                     many bundles that includes.
-//  fullHead: optional tip shown on the page, e.g. "3 to 4 bundles".
+//  status:  "instock"  = can be ordered (needs comingSoon: false above too)
+//           "arriving" = on its way, shows "Arriving soon", no ordering yet
+//           "soldout"  = shows "Sold out"
+//  sellBy:  "head"   = price is for a FULL HEAD; stock = heads available
+//           "bundle" = price is for ONE bundle; stock = bundles available
+//           "both"   = full head (price) OR single bundles (bundlePrice).
+//                      Both share one stock: stockBundles. headBundles is
+//                      how many bundles make a head. Selling singles uses up
+//                      heads automatically on the site.
+//  headBundles: bundles in one full head (also used for the delivery fee).
+//  price: naira. Leave it null when the price is not set yet.
+//  blend: false = do NOT call it a blend (unconfirmed or synthetic).
+//         hairType can then say what it is, once confirmed.
+//  length: leave "" until measured. fullHead: optional tip on the page.
+//  Stock does not go down by itself after a sale: tell Claude what sold.
 // ---------------------------------------------------------------------
+var HEAT_OK_CARE = [
+  "Detangle gently from the tips up, with fingers or a wide tooth comb.",
+  "Wash with a mild shampoo and conditioner, in cool or lukewarm water.",
+  "It takes heat, so you can curl or straighten it. Use a heat protectant and a medium setting.",
+  "Sleep in a satin bonnet to stop rubbing and tangles.",
+  "Keep heavy oils and gels away from the weft."
+];
+
 window.PRODUCTS = [
   {
-    id: "burmese-curl-18",
-    name: "Burmese Curl",
-    texture: "Burmese curl",
-    length: "18 inches (stretched)",
-    sellBy: "bundle",
-    fullHead: "3 to 4 bundles for a sew-in with closure. 5 for extra fullness.",
-    price: 12000,
-    inStock: true,
-    tag: "Sample",
-    photos: [],
-    description: "Soft, bouncy Burmese curls with a natural shine. Holds its curl pattern well, wash after wash."
-  },
-  {
-    id: "body-wave-20",
-    name: "Body Wave",
-    texture: "Body wave",
-    length: "20 inches (stretched)",
+    id: "classic-versace-black",
+    name: "Classic Versace Black",
+    status: "arriving",
     sellBy: "head",
-    headBundles: 4,
-    fullHead: "4 bundles, enough for a full sew-in with closure.",
-    price: 38000,
-    inStock: true,
-    tag: "Sample",
+    price: 30000,
+    stock: 3,
+    texture: "Bounce",
+    colour: "Black",
+    length: "Mixed lengths",
     photos: [],
-    description: "Loose, glossy S waves that fall softly and feel light on your head."
+    description: "Jet black bounce with lots of natural movement. The mixed lengths give a full, layered look."
   },
   {
-    id: "deep-wave-16",
-    name: "Deep Wave",
+    id: "joy-reap-deepwave-burgundy",
+    name: "Joy Reap Deepwave Burgundy",
+    status: "arriving",
+    sellBy: "head",
+    headBundles: 8,
+    price: 30000,
+    stock: 1,
     texture: "Deep wave",
-    length: "16 inches (stretched)",
-    sellBy: "bundle",
-    fullHead: "3 to 4 bundles for most heads.",
-    price: 11000,
-    inStock: false,
-    tag: "Sample",
+    colour: "Burgundy",
+    length: "",
+    fullHead: "About 8 bundles, all the same length.",
     photos: [],
-    description: "Tight, defined waves for a full, voluminous look."
+    description: "Rich burgundy deep waves for a bold, full look."
+  },
+  {
+    id: "classic-alex-piano",
+    name: "Classic Alex Piano",
+    status: "arriving",
+    sellBy: "head",
+    price: 30000,
+    stock: 1,
+    texture: "Silky straight",
+    colour: "Piano (a mix of dark and lighter tones)",
+    length: "",
+    photos: [],
+    description: "Silky straight hair in a piano colour mix that catches the light."
+  },
+  {
+    id: "teni-natural-colour",
+    name: "Teni Natural Colour",
+    status: "arriving",
+    sellBy: "head",
+    price: 27000,
+    stock: 2,
+    colour: "Natural colour",
+    length: "",
+    photos: [],
+    description: "Tangle free and easy to style, in a natural colour that blends with your own hair.",
+    blendNote: "A human and synthetic blend, not 100% human hair. This one takes heat, so you can curl or straighten it. Do not bleach or dye it.",
+    care: HEAT_OK_CARE
+  },
+  {
+    id: "ms-fashion-loose-wave",
+    name: "Ms Fashion Loose Wave",
+    status: "arriving",
+    sellBy: "both",
+    headBundles: 8,
+    price: 25000,
+    bundlePrice: 3500,
+    stockBundles: 16,
+    texture: "Loose wave",
+    length: "",
+    fullHead: "About 8 bundles, all the same length. Need just a few? Buy single bundles.",
+    photos: [],
+    description: "Soft, loose waves with an easy, natural fall. Buy a full head, or just the bundles you need."
+  },
+  {
+    id: "jas-natural",
+    name: "Jas Natural",
+    status: "arriving",
+    sellBy: "head",
+    price: 23000,
+    stock: 3,
+    colour: "Natural colour",
+    length: "Mixed lengths",
+    photos: [],
+    description: "Double drawn, so it stays full from top to tip. Great for bobs and blunt cuts."
+  },
+  {
+    id: "fastkalon-bodywave",
+    name: "Fastkalon Bodywave",
+    status: "arriving",
+    sellBy: "bundle",
+    price: null,
+    texture: "Body wave",
+    length: "",
+    blend: false,
+    photos: [],
+    description: "Body wave."
+  },
+  {
+    id: "adorable-vivid",
+    name: "Adorable Vivid",
+    status: "arriving",
+    sellBy: "head",
+    price: 18000,
+    stock: 1,
+    texture: "Straight",
+    length: "",
+    blend: false,
+    photos: [],
+    description: "Straight hair with a smooth, sleek finish."
   }
 ];
