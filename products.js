@@ -189,5 +189,21 @@ window.PRODUCTS = [
     photos: [],
     description: "Glass-straight silk blended with warm espresso and honey-blonde highlights. Lays flat with natural movement for sleek sew-ins and ponytails.",
     care: ["Heat-friendly on low heat. Brush from the tips up.", WASH, BONNET, WEFT]
+  },
+  {
+    // PRIVATE PAYMENT TEST. Hidden from the shop and only reachable through
+    // https://btcbarbie.github.io/mixtress-hair/#/hair/payment-test-k7q2
+    // Delete this whole block once Lucy has made her test payment.
+    id: "payment-test-k7q2",
+    name: "Payment test",
+    test: true,
+    status: "instock",
+    sellBy: "bundle",
+    price: 100,
+    stock: 1,
+    blend: false,
+    photos: [],
+    description: "Private test item for checking payments. Not for sale.",
+    care: ["Not a real product."]
   }
 ];

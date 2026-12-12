@@ -21,7 +21,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
-  var canPay = function () { return !SHOP.comingSoon && /^pk_(live|test)_/.test(SHOP.paystackPublicKey || ""); };
+  // A product with test: true is a private payment test. It is hidden from the
+  // shop, can be paid for even while comingSoon is on, and has no delivery fee.
+  var canPay = function (p) {
+    return (!SHOP.comingSoon || !!(p && p.test)) && /^pk_(live|test)_/.test(SHOP.paystackPublicKey || "");
+  };
   var waLink = function (text) {
     return SHOP.whatsapp ? "https://wa.me/" + SHOP.whatsapp + (text ? "?text=" + encodeURIComponent(text) : "") : "";
   };
@@ -80,9 +84,10 @@
 
   function renderGrid() {
     // In stock first, then arriving soon, sold out last.
-    var list = PRODUCTS.slice().sort(function (a, b) { return ORDER[status(a)] - ORDER[status(b)]; });
-    var nIn = PRODUCTS.filter(function (p) { return status(p) === "in"; }).length;
-    var nSoon = PRODUCTS.filter(function (p) { return status(p) === "soon"; }).length;
+    var shown = PRODUCTS.filter(function (p) { return !p.test; });
+    var list = shown.slice().sort(function (a, b) { return ORDER[status(a)] - ORDER[status(b)]; });
+    var nIn = shown.filter(function (p) { return status(p) === "in"; }).length;
+    var nSoon = shown.filter(function (p) { return status(p) === "soon"; }).length;
     $("#count").textContent = nIn ? nIn + " in stock" + (nSoon ? ", " + nSoon + " arriving soon" : "") : (nSoon ? nSoon + " hairs arriving soon" : "");
 
     $("#grid").innerHTML = list.map(function (p) {
@@ -114,8 +119,8 @@
   //   bundles: bundles in one unit, max: most a customer can order.
   function options(p) {
     var hb = p.headBundles || 4;
-    var head = { key: "head", one: "full head", many: "full heads", price: p.price, bundles: hb };
-    var bundle = { key: "bundle", one: "bundle", many: "bundles", price: p.sellBy === "both" ? p.bundlePrice : p.price, bundles: 1 };
+    var head = { key: "head", one: "full head", many: "full heads", price: p.price, bundles: hb, free: !!p.test };
+    var bundle = { key: "bundle", one: "bundle", many: "bundles", price: p.sellBy === "both" ? p.bundlePrice : p.price, bundles: 1, free: !!p.test };
     if (p.sellBy === "both") {
       var sb = typeof p.stockBundles === "number" ? p.stockBundles : hb * 2;
       head.max = Math.floor(sb / hb);
@@ -213,6 +218,7 @@
 
   // Bigger orders cost more to send. A full head counts as its bundles.
   function feeFor(zone, qty, o) {
+    if (o.free) return 0;
     var bundles = qty * o.bundles;
     return bundles <= small() ? zone.fee : (zone.feeLarge || zone.fee);
   }
@@ -281,7 +287,7 @@
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
-      (canPay()
+      (canPay(p)
         ? '<button class="btn full" type="submit" id="payBtn">Pay securely</button><p class="note">Card, bank transfer or USSD through Paystack.</p>'
         : '<button class="btn full" type="button" disabled>Online payment opens soon</button>') +
       "</form>";
@@ -318,7 +324,7 @@
     form.addEventListener("change", update);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!canPay()) return;
+      if (!canPay(p)) return;
       var el = form.elements, z = zone();
       var v = {
         name: el.name.value.trim(),
