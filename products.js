@@ -46,6 +46,8 @@ window.SHOP = {
 
 // ---------------------------------------------------------------------
 //  PRODUCTS
+//  The shop shows hairs in the order below (in stock first, then arriving,
+//  then sold out). Mix prices near the top so shoppers see the range.
 //  Copy one { ... } block to add a new hair. Photos go in the images folder.
 //
 //  status:  "instock"  = can be ordered (needs comingSoon: false above too)
@@ -74,6 +76,19 @@ var HEAT_OK_CARE = [
 
 window.PRODUCTS = [
   {
+    id: "adorable-vivid",
+    name: "Adorable Vivid",
+    status: "arriving",
+    sellBy: "head",
+    price: 22000,
+    stock: 1,
+    texture: "Straight",
+    length: "",
+    blend: false,
+    photos: [],
+    description: "Straight hair with a smooth, sleek finish."
+  },
+  {
     id: "classic-versace-black",
     name: "Classic Versace Black",
     status: "arriving",
@@ -85,48 +100,6 @@ window.PRODUCTS = [
     length: "Mixed lengths",
     photos: [],
     description: "Jet black bounce with lots of natural movement. The mixed lengths give a full, layered look."
-  },
-  {
-    id: "joy-reap-deepwave-burgundy",
-    name: "Joy Reap Deepwave Burgundy",
-    status: "arriving",
-    sellBy: "head",
-    headBundles: 8,
-    price: 30000,
-    stock: 1,
-    texture: "Deep wave",
-    colour: "Burgundy",
-    length: "",
-    fullHead: "About 8 bundles, all the same length.",
-    photos: [],
-    description: "Rich burgundy deep waves for a bold, full look."
-  },
-  {
-    id: "classic-alex-piano",
-    name: "Classic Alex Piano",
-    status: "arriving",
-    sellBy: "head",
-    price: 30000,
-    stock: 1,
-    texture: "Silky straight",
-    colour: "Piano (a mix of dark and lighter tones)",
-    length: "",
-    photos: [],
-    description: "Silky straight hair in a piano colour mix that catches the light."
-  },
-  {
-    id: "teni-natural-colour",
-    name: "Teni Natural Colour",
-    status: "arriving",
-    sellBy: "head",
-    price: 30500,
-    stock: 2,
-    colour: "Natural colour",
-    length: "",
-    photos: [],
-    description: "Tangle free and easy to style, in a natural colour that blends with your own hair.",
-    blendNote: "A human and synthetic blend, not 100% human hair. This one takes heat, so you can curl or straighten it. Do not bleach or dye it.",
-    care: HEAT_OK_CARE
   },
   {
     id: "ms-fashion-loose-wave",
@@ -144,16 +117,18 @@ window.PRODUCTS = [
     description: "Soft, loose waves with an easy, natural fall. Buy a full head, or just the bundles you need."
   },
   {
-    id: "jas-natural",
-    name: "Jas Natural",
+    id: "teni-natural-colour",
+    name: "Teni Natural Colour",
     status: "arriving",
     sellBy: "head",
-    price: 30000,
-    stock: 3,
+    price: 30500,
+    stock: 2,
     colour: "Natural colour",
-    length: "Mixed lengths",
+    length: "",
     photos: [],
-    description: "Double drawn, so it stays full from top to tip. Great for bobs and blunt cuts."
+    description: "Tangle free and easy to style, in a natural colour that blends with your own hair.",
+    blendNote: "A human and synthetic blend, not 100% human hair. This one takes heat, so you can curl or straighten it. Do not bleach or dye it.",
+    care: HEAT_OK_CARE
   },
   {
     id: "fastkalon-bodywave",
@@ -168,16 +143,43 @@ window.PRODUCTS = [
     description: "Body wave."
   },
   {
-    id: "adorable-vivid",
-    name: "Adorable Vivid",
+    id: "joy-reap-deepwave-burgundy",
+    name: "Joy Reap Deepwave Burgundy",
     status: "arriving",
     sellBy: "head",
-    price: 22000,
+    headBundles: 8,
+    price: 30000,
     stock: 1,
-    texture: "Straight",
+    texture: "Deep wave",
+    colour: "Burgundy",
     length: "",
-    blend: false,
+    fullHead: "About 8 bundles, all the same length.",
     photos: [],
-    description: "Straight hair with a smooth, sleek finish."
+    description: "Rich burgundy deep waves for a bold, full look."
+  },
+  {
+    id: "jas-natural",
+    name: "Jas Natural",
+    status: "arriving",
+    sellBy: "head",
+    price: 30000,
+    stock: 3,
+    colour: "Natural colour",
+    length: "Mixed lengths",
+    photos: [],
+    description: "Double drawn, so it stays full from top to tip. Great for bobs and blunt cuts."
+  },
+  {
+    id: "classic-alex-piano",
+    name: "Classic Alex Piano",
+    status: "arriving",
+    sellBy: "head",
+    price: 30000,
+    stock: 1,
+    texture: "Silky straight",
+    colour: "Piano (a mix of dark and lighter tones)",
+    length: "",
+    photos: [],
+    description: "Silky straight hair in a piano colour mix that catches the light."
   }
 ];
