@@ -22,9 +22,12 @@ window.SHOP = {
   dispatchNote: "Orders are sent out within 24 hours (Monday to Saturday).",
 
   // Delivery: one flat fee per order, the same for every state and any
-  // number of hairs. Sent by GUO to the GUO terminal closest to the
-  // customer's address; the customer picks it up there (no door delivery).
+  // number of hairs.
+  //   Abuja (FCT): home delivery to the customer's door by our rider.
+  //   Every other state: sent by GUO to the GUO terminal closest to the
+  //   customer's address; the customer picks it up there.
   deliveryFee: 5000,
+  abujaNote: "Delivered to your door in Abuja. Our rider will call you on arrival.",
   deliveryNote: "Your hair is sent by GUO to the GUO terminal closest to the address you give us. You pick it up there.",
   // Optional: how long GUO takes, e.g. "2 to 4 working days". Leave "" to
   // show no time frame. When set, it shows at checkout and in the FAQ.

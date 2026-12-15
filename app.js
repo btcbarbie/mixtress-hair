@@ -65,8 +65,9 @@
     $("#year").textContent = new Date().getFullYear();
 
     $("#faqDelivery").innerHTML =
-      esc(SHOP.dispatchNote || "") + " " + esc(SHOP.deliveryNote || "") +
-      " Delivery is a flat <strong>" + naira(SHOP.deliveryFee || 0) + "</strong> to any state in Nigeria, however many hairs you order." +
+      esc(SHOP.dispatchNote || "") +
+      " Within Abuja, we deliver to your door. To any other state, your hair is sent by GUO to the GUO terminal closest to your address, and you pick it up there." +
+      " Delivery is a flat <strong>" + naira(SHOP.deliveryFee || 0) + "</strong> either way, however many hairs you order." +
       (SHOP.deliveryDays ? " It usually takes " + esc(SHOP.deliveryDays) + "." : "");
   }
 
@@ -202,6 +203,7 @@
   }
 
   // ---------------- delivery ----------------
+  var isAbuja = function (state) { return /FCT|Abuja/i.test(state || ""); };
   // States to choose from at checkout: FCT first, then A to Z.
   function stateList() {
     return (SHOP.states || []).slice().sort(function (a, b) {
@@ -427,7 +429,7 @@
       '<div class="totals">' +
       '<div><span>Hair</span><span id="tHair"></span></div>' +
       '<div><span>Delivery <small id="tDays" class="muted"></small></span><span id="tDel"></span></div>' +
-      '<p class="hint deliv">' + esc(SHOP.deliveryNote || "") + "</p>" +
+      '<p class="hint deliv" id="tNote" hidden></p>' +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
@@ -464,6 +466,9 @@
       $("#tHair").textContent = naira(hair);
       $("#tDel").textContent = naira(fee);
       $("#tDays").textContent = SHOP.deliveryDays ? "(" + SHOP.deliveryDays + ")" : "";
+      var st = zone();
+      $("#tNote").textContent = st ? (isAbuja(st) ? SHOP.abujaNote : SHOP.deliveryNote) || "" : "";
+      $("#tNote").hidden = !$("#tNote").textContent;
       $("#tAll").textContent = naira(hair + fee);
     }
 
@@ -552,7 +557,7 @@
           custom_fields: [
             field("Hair", items.map(function (it) { return itemText(it) + " (" + naira(it.o.price) + " each)"; }).join("; ")),
             field("Hair total", naira(hair)),
-            field("Delivery fee", naira(fee) + " (GUO, terminal pickup)"),
+            field("Delivery fee", naira(fee) + (isAbuja(v.state) ? " (Abuja home delivery)" : " (GUO, terminal pickup)")),
             field("Customer name", v.name),
             field("Phone", v.phone),
             field("Address", v.address + ", " + v.city + ", " + v.state)
