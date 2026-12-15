@@ -11,7 +11,7 @@ window.SHOP = {
   // WhatsApp Business number. Optional: only shows as a small "Contact us"
   // link in the footer. Ordering never needs it.
   // Format: country code + number, no "+", no spaces. Example: "2348012345678"
-  whatsapp: "",
+  whatsapp: "2347067499731",
 
   instagram: "mixtresshair",
 
