@@ -6,7 +6,7 @@
 window.SHOP = {
   // true = shows the "Opening soon" bar and switches off paying.
   // Set to false on launch day.
-  comingSoon: true,
+  comingSoon: false,
 
   // WhatsApp Business number. Optional: only shows as a small "Contact us"
   // link in the footer. Ordering never needs it.
@@ -68,7 +68,7 @@ window.PRODUCTS = [
   {
     id: "layer-bob",
     name: "Layer Bob",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 8,
     price: 30000,
@@ -76,14 +76,14 @@ window.PRODUCTS = [
     texture: "Straight, layered",
     length: "",
     blend: false,
-    photos: [],
+    photos: ["images/layer-bob-1.jpg", "images/layer-bob-2.jpg"],
     description: "Feather-soft, graduated bundles made for bouncy, face-framing bobs and flip-over sew-ins. Lightweight with natural movement for effortless daily wear.",
     care: ["Brush gently and wrap in satin every night.", WASH, WEFT]
   },
   {
     id: "noir-bounce",
     name: "Noir Bounce",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 3,
     price: 30000,
@@ -91,14 +91,14 @@ window.PRODUCTS = [
     texture: "Bouncy spiral curls",
     colour: "Jet black",
     length: "",
-    photos: [],
+    photos: ["images/noir-bounce-1.jpg", "images/noir-bounce-2.jpg"],
     description: "Soft, bouncy jet-black spiral curls that hold their shape for weeks without stiffening. Perfect for full sew-ins, half-up braided ponytails, and boho installs.",
     care: ["Mist with water and mousse, and finger-comb only.", WASH, BONNET, WEFT]
   },
   {
     id: "soft-wave",
     name: "Soft Wave",
-    status: "arriving",
+    status: "instock",
     sellBy: "both",
     headBundles: 8,
     price: 28500,
@@ -107,14 +107,14 @@ window.PRODUCTS = [
     texture: "Loose S-wave",
     colour: "Natural off-black (1B)",
     length: "",
-    photos: [],
+    photos: ["images/soft-wave-1.jpg", "images/soft-wave-2.jpg", "images/soft-wave-3.jpg"],
     description: "Airy, flowing S-waves that blend seamlessly with relaxed or pressed hair. Buy a full set for a soft wavy sew-in, or grab single bundles for braid accents.",
     care: ["Finger-detangle with a water mist. Don't dry-brush.", WASH, BONNET, WEFT]
   },
   {
     id: "sleek-28",
     name: "Sleek 28",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 4,
     price: 28000,
@@ -122,28 +122,41 @@ window.PRODUCTS = [
     texture: "Silky straight",
     colour: "Natural off-black (1B)",
     length: "",
-    photos: [],
+    photos: ["images/sleek-28-1.jpg", "images/sleek-28-2.jpg"],
     description: "Lightweight silky straight hair in a natural off-black (1B) shade that mimics freshly pressed hair. Great for bone-straight installs, sleek ponytails, or wand curls.",
     blendNote: "A human and synthetic blend, not 100% human hair. It takes low to medium heat, so you can straighten or wand curl it. Do not bleach or dye it.",
     care: ["Accepts low to medium heat. Wrap it at night.", WASH, WEFT]
   },
   {
+    id: "silk-luxe",
+    name: "Silk Luxe",
+    status: "instock",
+    sellBy: "head",
+    headBundles: 4,
+    price: 30000,
+    texture: "Silky straight",
+    length: "",
+    photos: ["images/silk-luxe-1.jpg", "images/silk-luxe-2.jpg", "images/silk-luxe-3.jpg"],
+    description: "Our premium straight. Fuller and softer from root to tip, with a smooth, glossy finish that lays flat and moves naturally. Made for long, sleek sew-ins and ponytails.",
+    care: ["Use low heat only. Brush from the tips up.", WASH, BONNET, WEFT]
+  },
+  {
     id: "body-wave",
     name: "Body Wave",
-    status: "arriving",
+    status: "instock",
     sellBy: "bundle",
     price: 5000,
     texture: "Body wave",
     length: "",
     blend: false,
-    photos: [],
+    photos: ["images/body-wave-1.jpg", "images/body-wave-2.jpg"],
     description: "Plush, natural-sheen body wave bundles sold individually so you can pick your exact fullness. Ideal for Fulani braids, ponytails, and custom sew-ins.",
     care: ["Finger-comb, or use a wide-tooth comb gently.", WASH, BONNET, WEFT]
   },
   {
     id: "wine-curls",
     name: "Wine Curls",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 8,
     price: 30000,
@@ -151,28 +164,28 @@ window.PRODUCTS = [
     texture: "Deep wave",
     colour: "Rich Burgundy (99J)",
     length: "",
-    photos: [],
+    photos: ["images/wine-curls-1.jpg", "images/wine-curls-2.jpg"],
     description: "Rich, deep-wave wine burgundy curls with a glossy wet-look finish. No bleaching needed. Separates cleanly for Jayda Wayda braids, boho styles, and curly sew-ins.",
     care: ["Refresh with water and a light leave-in.", WASH, BONNET, WEFT]
   },
   {
     id: "blunt-silk",
     name: "Blunt Silk",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 3,
-    price: 30000,
+    price: 28000,
     stock: 3,
     colour: "Natural colour",
     length: "",
-    photos: [],
+    photos: ["images/blunt-silk-1.jpg", "images/blunt-silk-2.jpg", "images/blunt-silk-3.jpg", "images/blunt-silk-4.jpg"],
     description: "Thick from root to tip with a clean, double-drawn finish. Soft, tangle-resistant, and built for sharp bobs, layered sew-ins, and polished everyday installs.",
     care: ["Flat-iron on low heat for a razor-sharp finish.", WASH, BONNET, WEFT]
   },
   {
     id: "honey-silk-28",
     name: "Honey Silk 28",
-    status: "arriving",
+    status: "instock",
     sellBy: "head",
     headBundles: 3,
     price: 30000,
@@ -180,7 +193,7 @@ window.PRODUCTS = [
     texture: "Silky straight",
     colour: "Espresso with honey blonde highlights",
     length: "",
-    photos: [],
+    photos: ["images/honey-silk-28-1.jpg", "images/honey-silk-28-2.jpg", "images/honey-silk-28-3.jpg"],
     description: "Glass-straight silk blended with warm espresso and honey-blonde highlights. Lays flat with natural movement for sleek sew-ins and ponytails.",
     care: ["Heat-friendly on low heat. Brush from the tips up.", WASH, BONNET, WEFT]
   }
