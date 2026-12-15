@@ -173,9 +173,10 @@ window.PRODUCTS = [
     name: "Blunt Silk",
     status: "instock",
     sellBy: "head",
-    headBundles: 3,
+    headBundles: 4,
     price: 28000,
     stock: 3,
+    texture: "Straight",
     colour: "Natural colour",
     length: "",
     photos: ["images/blunt-silk-1.jpg", "images/blunt-silk-2.jpg", "images/blunt-silk-3.jpg", "images/blunt-silk-4.jpg"],
@@ -193,7 +194,7 @@ window.PRODUCTS = [
     texture: "Silky straight",
     colour: "Espresso with honey blonde highlights",
     length: "",
-    photos: ["images/honey-silk-28-1.jpg", "images/honey-silk-28-2.jpg", "images/honey-silk-28-3.jpg"],
+    photos: ["images/honey-silk-28-2.jpg", "images/honey-silk-28-3.jpg"],
     description: "Glass-straight silk blended with warm espresso and honey-blonde highlights. Lays flat with natural movement for sleek sew-ins and ponytails.",
     care: ["Heat-friendly on low heat. Brush from the tips up.", WASH, BONNET, WEFT]
   }

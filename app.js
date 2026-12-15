@@ -416,7 +416,7 @@
       "<h3>Delivery details</h3>" +
       '<form id="orderForm" novalidate>' +
       '<label class="field"><span>Full name</span><input name="name" autocomplete="name" required></label>' +
-      '<label class="field"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required><small class="hint">The delivery rider calls this number.</small></label>' +
+      '<label class="field"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="080..." required><small class="hint">We call this number about your delivery.</small></label>' +
       '<label class="field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required><small class="hint">Your receipt and order updates go here.</small></label>' +
 
       '<label class="field"><span>State</span><select name="state" required>' +
@@ -497,7 +497,7 @@
       };
       var problem =
         !v.name ? "Please add your full name." :
-        v.phone.replace(/\D/g, "").length < 10 ? "Please add a phone number the rider can call." :
+        v.phone.replace(/\D/g, "").length < 10 ? "Please add a phone number we can call." :
         !/^\S+@\S+\.\S+$/.test(v.email) ? "Please add a valid email for your receipt." :
         !z ? "Please choose your state." :
         v.city.length < 2 ? "Please add your city or area." :
@@ -583,7 +583,11 @@
       "<li><strong>Receipt:</strong> sent to " + esc(v.email) + ".</li>" +
       "<li><strong>Hair:</strong> " + items.map(function (it) { return esc(itemText(it)); }).join("; ") + ".</li>" +
       "<li><strong>Delivering to:</strong> " + esc(v.address + ", " + v.city + ", " + v.state) + ".</li>" +
-      "<li><strong>Delivery:</strong> " + esc(SHOP.dispatchNote || "") + " The rider will call " + esc(v.phone) + ".</li>" +
+      "<li><strong>Delivery:</strong> " + esc(SHOP.dispatchNote || "") + " " +
+        (isAbuja(v.state)
+          ? "Our rider will call " + esc(v.phone) + " on arrival."
+          : "It goes by GUO to the terminal closest to you. We will call " + esc(v.phone) + " when it is ready to pick up.") +
+        "</li>" +
       "</ul>" +
       '<p class="note">Screenshot this page to keep your order reference.</p>' +
       "</div></div></div>";
