@@ -57,6 +57,14 @@
     $("#igTop").href = igLink;
     $("#igFoot").href = igLink;
     $("#igFoot").textContent = "Instagram @" + (SHOP.instagram || "mixtresshair");
+    if (SHOP.tiktok) {
+      var tt = "https://www.tiktok.com/@" + SHOP.tiktok;
+      $("#ttTop").href = tt;
+      $("#ttTop").hidden = false;
+      $("#ttFoot").href = tt;
+      $("#ttFoot").textContent = "TikTok @" + SHOP.tiktok;
+      $("#ttFoot").hidden = false;
+    }
     if (SHOP.whatsapp) {
       var wa = $("#waFoot");
       wa.hidden = false;

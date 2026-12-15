@@ -54,6 +54,7 @@ h2 { font-size: 1.6rem; }
 .top-links { display: flex; align-items: center; gap: 16px; }
 .top-links a { text-decoration: none; font-weight: 500; font-size: .95rem; }
 .top-links .ig { display: grid; place-items: center; }
+.top-links [hidden] { display: none; }
 
 /* ---------- buttons ---------- */
 .btn {

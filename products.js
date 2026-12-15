@@ -14,6 +14,7 @@ window.SHOP = {
   whatsapp: "2347067499731",
 
   instagram: "mixtresshair",
+  tiktok: "miztress.hair.bundles",
 
   // Paystack PUBLIC key (starts with pk_live_). Never the secret key.
   paystackPublicKey: "pk_live_4f78170da56c8eccd01e362187d63f5cc37e7b0f",
