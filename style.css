@@ -212,6 +212,7 @@ h2 { font-size: 1.6rem; }
 .totals { border-top: 1px dashed var(--line); margin: 16px 0; padding-top: 12px; }
 .totals div { display: flex; justify-content: space-between; margin-bottom: 4px; }
 .totals .grand { font-size: 1.2rem; font-weight: 700; }
+.totals .deliv { margin: 2px 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--aqua-soft); color: var(--ink); font-size: .85rem; }
 .totals .grand b { color: var(--pink-ink); }
 .note { font-size: .85rem; color: var(--ink-soft); text-align: center; margin: 10px 0 0; }
 .err { color: #B3261E; font-weight: 700; font-size: .9rem; margin: 0 0 10px; }

@@ -64,12 +64,10 @@
     }
     $("#year").textContent = new Date().getFullYear();
 
-    var d = SHOP.delivery || [];
     $("#faqDelivery").innerHTML =
-      esc(SHOP.dispatchNote || "") + " Abuja orders come by dispatch rider. Everywhere else, we deliver with GIG Logistics. Your delivery fee is worked out from your state at checkout:" +
-      "<ul>" + d.map(function (z) {
-        return "<li><strong>" + esc(z.zone) + "</strong>" + (z.states.length > 1 ? " (" + esc(z.states.join(", ")) + ")" : "") + ": " + (z.feeLarge && z.feeLarge !== z.fee ? naira(z.fee) + " (" + naira(z.feeLarge) + " for orders over " + small() + " bundles). " : naira(z.fee) + " flat. ") + esc(z.days.charAt(0).toUpperCase() + z.days.slice(1)) + ".</li>";
-      }).join("") + "</ul>";
+      esc(SHOP.dispatchNote || "") + " " + esc(SHOP.deliveryNote || "") +
+      " Delivery is a flat <strong>" + naira(SHOP.deliveryFee || 0) + "</strong> to any state in Nigeria, however many hairs you order." +
+      (SHOP.deliveryDays ? " It usually takes " + esc(SHOP.deliveryDays) + "." : "");
   }
 
   // ---------------- home ----------------
@@ -135,7 +133,6 @@
     return typeof p.stockBundles === "number" ? p.stockBundles : (p.headBundles || 4) * 2;
   }
   function unitName(o, n) { return n === 1 ? o.one : o.many; }
-  function small() { return SHOP.smallOrderBundles || 8; }
   function shortLength(l) { return String(l || "").replace(/\s*\(.*\)$/, ""); }
 
   // ---------------- product page ----------------
@@ -204,18 +201,13 @@
     }, { passive: true });
   }
 
-  // ---------------- delivery by state ----------------
-  // Every state the shop delivers to, with its zone (fee + delivery time).
+  // ---------------- delivery ----------------
+  // States to choose from at checkout: FCT first, then A to Z.
   function stateList() {
-    var out = [];
-    (SHOP.delivery || []).forEach(function (z) {
-      (z.states || []).forEach(function (s) { out.push({ state: s, zone: z }); });
-    });
-    // FCT first, then A to Z.
-    return out.sort(function (a, b) {
-      if (/FCT/.test(a.state)) return -1;
-      if (/FCT/.test(b.state)) return 1;
-      return a.state.localeCompare(b.state);
+    return (SHOP.states || []).slice().sort(function (a, b) {
+      if (/FCT/.test(a)) return -1;
+      if (/FCT/.test(b)) return 1;
+      return a.localeCompare(b);
     });
   }
 
@@ -287,12 +279,10 @@
     });
   }
 
-  // One delivery fee for the whole cart. Bigger parcels cost more to send;
-  // a full head counts as its bundles.
-  function cartFee(zone, items) {
-    var bundles = items.reduce(function (s, it) { return s + (it.o.free ? 0 : it.qty * it.o.bundles); }, 0);
-    if (!bundles) return 0;
-    return bundles <= small() ? zone.fee : (zone.feeLarge || zone.fee);
+  // One flat delivery fee for the whole cart, any state, any size.
+  function cartFee(items) {
+    var paid = items.some(function (it) { return !it.o.free; });
+    return paid ? (SHOP.deliveryFee || 0) : 0;
   }
 
   // ---------------- buy box ----------------
@@ -429,7 +419,7 @@
 
       '<label class="field"><span>State</span><select name="state" required>' +
       '<option value="">Choose your state</option>' +
-      states.map(function (s, i) { return '<option value="' + i + '">' + esc(s.state) + "</option>"; }).join("") +
+      states.map(function (s, i) { return '<option value="' + i + '">' + esc(s) + "</option>"; }).join("") +
       "</select></label>" +
       '<label class="field"><span>City or area</span><input name="city" autocomplete="address-level2" placeholder="e.g. Gwarinpa, Wuse 2, Ikeja" required></label>' +
       '<label class="field"><span>Delivery address</span><textarea name="address" rows="2" autocomplete="street-address" placeholder="House number, street, nearest landmark" required></textarea></label>' +
@@ -437,6 +427,7 @@
       '<div class="totals">' +
       '<div><span>Hair</span><span id="tHair"></span></div>' +
       '<div><span>Delivery <small id="tDays" class="muted"></small></span><span id="tDel"></span></div>' +
+      '<p class="hint deliv">' + esc(SHOP.deliveryNote || "") + "</p>" +
       '<div class="grand"><span>Total</span><b id="tAll"></b></div>' +
       "</div>" +
       '<p class="err" id="err" hidden></p>' +
@@ -469,10 +460,10 @@
         );
       }).join("");
       var hair = items.reduce(function (s, it) { return s + it.total; }, 0);
-      var z = zone(), fee = z ? cartFee(z.zone, items) : 0;
+      var fee = cartFee(items);
       $("#tHair").textContent = naira(hair);
-      $("#tDel").textContent = z ? naira(fee) : "Choose your state";
-      $("#tDays").textContent = z ? "(" + z.zone.days + ")" : "";
+      $("#tDel").textContent = naira(fee);
+      $("#tDays").textContent = SHOP.deliveryDays ? "(" + SHOP.deliveryDays + ")" : "";
       $("#tAll").textContent = naira(hair + fee);
     }
 
@@ -510,8 +501,8 @@
       err.hidden = !problem;
       err.textContent = problem;
       if (problem) return;
-      v.state = z.state;
-      pay(cartItems(), z.zone, v);
+      v.state = z;
+      pay(cartItems(), v);
     });
     update();
   }
@@ -534,12 +525,12 @@
 
   function itemText(it) { return it.p.name + ", " + it.qty + " " + unitName(it.o, it.qty); }
 
-  function pay(items, zn, v) {
+  function pay(items, v) {
     var btn = $("#payBtn");
     btn.disabled = true;
     btn.textContent = "Opening payment...";
     var hair = items.reduce(function (s, it) { return s + it.total; }, 0);
-    var fee = cartFee(zn, items);
+    var fee = cartFee(items);
     var total = hair + fee;
     var field = function (name, value) {
       return { display_name: name, variable_name: name.toLowerCase().replace(/\W+/g, "_"), value: String(value) };
@@ -561,7 +552,7 @@
           custom_fields: [
             field("Hair", items.map(function (it) { return itemText(it) + " (" + naira(it.o.price) + " each)"; }).join("; ")),
             field("Hair total", naira(hair)),
-            field("Delivery fee", naira(fee) + " (" + zn.zone + ")"),
+            field("Delivery fee", naira(fee) + " (GUO, terminal pickup)"),
             field("Customer name", v.name),
             field("Phone", v.phone),
             field("Address", v.address + ", " + v.city + ", " + v.state)
