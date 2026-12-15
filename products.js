@@ -117,7 +117,7 @@ window.PRODUCTS = [
     status: "arriving",
     sellBy: "head",
     headBundles: 4,
-    price: 30500,
+    price: 28000,
     stock: 1,
     texture: "Silky straight",
     colour: "Natural off-black (1B)",
