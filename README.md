@@ -2,7 +2,9 @@
 
 Shop website for Mixtress Hair: human and synthetic blend hair bundles, honestly described. Abuja based, nationwide delivery.
 
-Plain static site (HTML, CSS, JS) on GitHub Pages. No build step.
+Plain static site (HTML, CSS, JS) on GitHub Pages.
+
+**After any change to `products.js`, run `node build.js`.** It writes the product list into `index.html` as plain HTML plus structured data (JSON-LD), one page per hair in `hair/<id>/`, `sitemap.xml` and `robots.txt`, so search engines and AI tools that don't run JavaScript can read the shop. The shop script replaces the plain list when the page loads.
 
 ## Files
 
