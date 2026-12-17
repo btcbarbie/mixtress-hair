@@ -625,7 +625,7 @@
       detail.hidden = true;
       detail.innerHTML = "";
       home.hidden = false;
-      document.title = "Mixtress Hair | Blend Hair Bundles in Abuja, Delivered Nationwide";
+      document.title = "Mixtress Hair | Hair Bundles in Abuja, Delivered Nationwide";
       if (location.hash.length > 1 && location.hash.indexOf("#/") !== 0) {
         var target = document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView();

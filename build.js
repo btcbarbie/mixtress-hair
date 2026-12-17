@@ -84,7 +84,7 @@ const store = {
   url: SITE,
   slogan: "A culture of good hair.",
   description:
-    "Mixtress Hair sells hair bundles in curls, waves and straight textures, most of them human and synthetic blends, by the full head or single bundle. Abuja based, with delivery anywhere in Nigeria.",
+    "Mixtress Hair sells hair bundles in curls, waves and straight textures, by the full head or single bundle. Abuja based, with delivery anywhere in Nigeria.",
   image: SITE + "images/share.jpg",
   logo: SITE + "favicon.svg",
   address: { "@type": "PostalAddress", addressLocality: "Abuja", addressRegion: "FCT", addressCountry: "NG" },
