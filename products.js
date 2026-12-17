@@ -125,7 +125,7 @@ window.PRODUCTS = [
     length: "",
     photos: ["images/sleek-28-1.jpg", "images/sleek-28-2.jpg"],
     description: "Lightweight silky straight hair in a natural off-black (1B) shade that mimics freshly pressed hair. Great for bone-straight installs, sleek ponytails, or wand curls.",
-    blendNote: "A human and synthetic blend, not 100% human hair. It takes low to medium heat, so you can straighten or wand curl it. Do not bleach or dye it.",
+    blendNote: "A blend of human hair and premium fibre, not 100% human hair. It takes low to medium heat, so you can straighten or wand curl it. Do not bleach or dye it.",
     care: ["Accepts low to medium heat. Wrap it at night.", WASH, WEFT]
   },
   {

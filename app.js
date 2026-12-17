@@ -12,7 +12,7 @@
     "Sleep in a satin bonnet to stop rubbing and tangles.",
     "Keep heavy oils and gels away from the weft."
   ];
-  var BLEND_NOTE = "A human and synthetic blend, not 100% human hair. Natural look and movement for much less money. Do not bleach or dye it, and keep heat low.";
+  var BLEND_NOTE = "A blend of human hair and premium fibre, not 100% human hair. Natural look and movement for much less money. Do not bleach or dye it, and keep heat low.";
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var naira = function (n) { return "₦" + Number(n).toLocaleString("en-NG"); };
@@ -184,7 +184,7 @@
       row("Length", p.length || (st === "soon" ? "Measured when it arrives" : "")) +
       row("Sold as", soldAs) +
       row(main.key === "head" ? "What you get" : "For a full head", p.fullHead) +
-      row("Hair type", blend ? "Human and synthetic blend" : p.hairType) +
+      row("Hair type", blend ? "Human hair and premium fibre blend" : p.hairType) +
       "</tbody></table>" +
 
       '<div class="honest"><strong>About this hair</strong>' + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + (blend ? '<p class="blend">' + esc(p.blendNote || BLEND_NOTE) + "</p>" : "") + "</div>" +

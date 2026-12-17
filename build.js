@@ -31,7 +31,7 @@ const esc = (s) =>
 const naira = (n) => "₦" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const hasPrice = (n) => typeof n === "number" && n > 0;
 const abs = (rel) => SITE + rel.replace(/^\.?\//, "");
-const BLEND_NOTE = "A human and synthetic blend, not 100% human hair. Natural look and movement for much less money. Do not bleach or dye it, and keep heat low.";
+const BLEND_NOTE = "A blend of human hair and premium fibre, not 100% human hair. Natural look and movement for much less money. Do not bleach or dye it, and keep heat low.";
 const DEFAULT_CARE = [
   "Detangle gently from the tips up, with fingers or a wide tooth comb.",
   "Wash with a mild shampoo and conditioner, in cool or lukewarm water.",
@@ -123,7 +123,7 @@ function productLd(p) {
   if (p.texture) extra.push({ "@type": "PropertyValue", name: "Texture", value: p.texture });
   if (p.colour) extra.push({ "@type": "PropertyValue", name: "Colour", value: p.colour });
   extra.push({ "@type": "PropertyValue", name: "Sold as", value: soldAs(p, options(p)[0]) });
-  if (isBlend(p)) extra.push({ "@type": "PropertyValue", name: "Hair type", value: "Human and synthetic blend" });
+  if (isBlend(p)) extra.push({ "@type": "PropertyValue", name: "Hair type", value: "Human hair and premium fibre blend" });
   else if (p.hairType) extra.push({ "@type": "PropertyValue", name: "Hair type", value: p.hairType });
   return {
     "@type": "Product",
@@ -252,7 +252,7 @@ function hairPage(p) {
         <p class="pd-price">${priceLine}</p>
         ${pill}
         <table class="specs"><tbody>
-          ${row("Texture", p.texture)}${row("Colour", p.colour)}${row("Length", p.length)}${row("Sold as", soldAs(p, main))}${row(main.key === "head" ? "What you get" : "For a full head", p.fullHead)}${row("Hair type", isBlend(p) ? "Human and synthetic blend" : p.hairType)}
+          ${row("Texture", p.texture)}${row("Colour", p.colour)}${row("Length", p.length)}${row("Sold as", soldAs(p, main))}${row(main.key === "head" ? "What you get" : "For a full head", p.fullHead)}${row("Hair type", isBlend(p) ? "Human hair and premium fibre blend" : p.hairType)}
         </tbody></table>
         <div class="honest"><strong>About this hair</strong>${p.description ? "<p>" + esc(p.description) + "</p>" : ""}${isBlend(p) ? '<p class="blend">' + esc(p.blendNote || BLEND_NOTE) + "</p>" : ""}</div>
         <h3>Care notes</h3>
