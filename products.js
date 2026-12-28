@@ -187,11 +187,11 @@ window.PRODUCTS = [
   {
     id: "honey-silk-28",
     name: "Honey Silk 28",
-    status: "instock",
+    status: "soldout",
     sellBy: "head",
     headBundles: 3,
     price: 30000,
-    stock: 1,
+    stock: 0,
     texture: "Silky straight",
     colour: "Espresso with honey blonde highlights",
     length: "",
